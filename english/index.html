@@ -36,14 +36,15 @@
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background-color:var(--bg);background-image:radial-gradient(var(--bg-dot) 1.25px,transparent 1.25px);background-size:24px 24px;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:600px;margin:0 auto;padding-block:20px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:920px;margin:0 auto;padding-block:20px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+#play,#result{width:100%;max-width:640px;margin:0 auto}
 h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
 .em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
 
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px}
 .brand h1{font-size:1.65rem;font-weight:800}
 .brand p{margin:0;color:var(--muted);font-size:.9rem}
 .points{display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 10px 4px 14px;font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space:nowrap}
@@ -150,7 +151,8 @@ details.chap>.levels{padding:0 10px 12px}
 .shake{animation:shake .35s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}.prog-fill{transition:none}}
-@media (max-width:380px){.choices.two{grid-template-columns:1fr}}
+@media (min-width:700px){details.chap>.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (max-width:420px){.choices.two{grid-template-columns:1fr}.brand h1{font-size:1.38rem}.icon-btn{padding:5px 10px;font-size:.9rem}}
 .play-btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 26px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
 .play-btn:active{transform:translateY(2px);box-shadow:none}
 .choice .pic{font-size:2.6rem}
@@ -541,16 +543,40 @@ function tone(freqs,dur){try{ac=ac||new (window.AudioContext||window.webkitAudio
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 let auto=true;try{auto=localStorage.getItem('abtal-english-auto')!=='0'}catch(e){}
 let voice=null;
-function pickVoice(){if(!TTS)return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en[-_]US$/i.test(v.lang))||vs.find(v=>/^en[-_]GB$/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+function pickVoice(){
+  if(!TTS)return;
+  const vs=speechSynthesis.getVoices();
+  const enVs=vs.filter(v=>/^en/i.test(v.lang));
+  const score=v=>(/^en[-_]US$/i.test(v.lang)?4:/^en[-_]GB$/i.test(v.lang)?3:1)+(/natural|online|google|enhanced|premium|aria|jenny|samantha/i.test(v.name)?3:0);
+  enVs.sort((a,b)=>score(b)-score(a));
+  voice=enVs[0]||null;
+}
 if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
 const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h==null?'':h);d.querySelectorAll('svg,.play-btn').forEach(x=>x.remove());return d.textContent.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu,' ').replace(/_{2,}/g,' blank ').replace(/\s+/g,' ').trim()};
 let speakTimer=null;
 function stopSpeak(){clearTimeout(speakTimer);speakTimer=null;if(TTS)try{speechSynthesis.cancel()}catch(e){}}
 function speak(text,queue,rate){
   if(!TTS||!text)return;
-  try{if(!queue)speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;u.rate=rate||.85;u.pitch=1.05;speechSynthesis.speak(u);
+  if(!voice)pickVoice();
+  const run=()=>{
+    try{
+      if(speechSynthesis.paused)speechSynthesis.resume();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang=voice?voice.lang:'en-US';
+      if(voice)u.voice=voice;
+      u.rate=rate||.88;u.pitch=1.02;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  try{
+    if(!queue&&(speechSynthesis.speaking||speechSynthesis.pending)){
+      speechSynthesis.cancel();
+      clearTimeout(speakTimer);
+      speakTimer=setTimeout(run,35);
+      return;
+    }
   }catch(e){}
+  run();
 }
 const ORDN=['One','Two','Three','Four'];
 function questionText(p){

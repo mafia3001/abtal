@@ -57,7 +57,7 @@ body{
 }
 
 .wrap{
-  max-width:740px;
+  max-width:1060px;
   margin:0 auto;
   padding-block:22px 48px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   display:flex;
   align-items:center;
   justify-content:space-between;
+  flex-wrap:wrap;
   gap:12px;
 }
 .brand-row{display:flex;align-items:center;gap:12px;min-width:0}
@@ -150,12 +151,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   grid-template-columns:1fr;
   gap:16px;
 }
+@media (min-width:640px){
+  .subjects{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .subject-card:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@media (min-width:920px){
+  .subjects{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .subject-card:last-child:nth-child(odd){grid-column:auto}
+  .subject-card .card-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .subject-card .prog-row{margin-top:auto}
+}
 
 .subject-card{
   position:relative;
   display:flex;
   flex-direction:column;
   gap:14px;
+  height:100%;
   text-decoration:none;
   color:inherit;
   background:var(--surface);
