@@ -3,279 +3,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>أبطال الصف الثاني — العلوم والرياضيات</title>
+<title>أبطال الصف الثاني — الرياضيات والعلوم والإنجليزي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function(){try{var t=localStorage.getItem('abtal-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 <style>
 :root{
-  --bg:#EEF5F3; --surface:#FFFFFF; --surface-2:#F5F9F8; --ink:#172B2E; --muted:#576C70; --line:#C9DBD9;
-  --math:#2D63D6; --math-soft:#DFE8FB; --math-border:#9EB9F2;
-  --sci:#1B8F6A; --sci-soft:#D6F0E4; --sci-border:#8FD4BA;
-  --eng:#5B46C9; --eng-soft:#E6E1FA; --eng-border:#B3A8EE;
-  --gold:#F2A900; --gold-soft:#FFF3CC;
-  --shadow:0 4px 0 rgba(23,43,46,.10);
+  --bg:#FBF8F1; --bg-dot:rgba(160,142,110,.14);
+  --surface:#FFFFFF; --surface-2:#F5F0E4; --ink:#1F2421; --muted:#63675E; --line:#E4DCCB;
+  --math:#2563EB; --math-soft:#EBF2FF; --math-lip:#1D4ED8;
+  --sci:#15805D; --sci-soft:#E4F6EE; --sci-lip:#0F6347;
+  --eng:#6D42C7; --eng-soft:#F0EAFE; --eng-lip:#532EA3;
+  --gold:#E59A00; --gold-soft:#FFF4D6; --gold-border:#F3D27A;
+  --shadow:0 4px 0 rgba(31,36,33,.08);
   --f-display:"Baloo Bhaijaan 2","Noto Sans Arabic","Dubai",system-ui,sans-serif;
   --f-body:"Noto Sans Arabic","Dubai","Segoe UI",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0F1B1E; --surface:#17262B; --surface-2:#122024; --ink:#E7F2F4; --muted:#9AB1B6; --line:#2B4248;
-  --math:#7AA3FF; --math-soft:#1B2C4D; --math-border:#385694;
-  --sci:#4FD1A0; --sci-soft:#173B2E; --sci-border:#2B6B54;
-  --eng:#A99BFF; --eng-soft:#2A2550; --eng-border:#514896;
-  --gold:#FFCB3D; --gold-soft:#3B3213;
+  --bg:#131720; --bg-dot:rgba(255,255,255,.05);
+  --surface:#1C2230; --surface-2:#161B26; --ink:#F2F0E8; --muted:#9CA3AF; --line:#2E3648;
+  --math:#6FA0FF; --math-soft:#1B2A47; --math-lip:#3B6FD4;
+  --sci:#43C596; --sci-soft:#16332A; --sci-lip:#228B66;
+  --eng:#B094FF; --eng-soft:#292145; --eng-lip:#7454C9;
+  --cta-ink:#0C121D;
+  --gold:#FFCA3A; --gold-soft:#342A12; --gold-border:#66511C;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0F1B1E; --surface:#17262B; --surface-2:#122024; --ink:#E7F2F4; --muted:#9AB1B6; --line:#2B4248;
-  --math:#7AA3FF; --math-soft:#1B2C4D; --math-border:#385694;
-  --sci:#4FD1A0; --sci-soft:#173B2E; --sci-border:#2B6B54;
-  --eng:#A99BFF; --eng-soft:#2A2550; --eng-border:#514896;
-  --gold:#FFCB3D; --gold-soft:#3B3213;
+  --bg:#131720; --bg-dot:rgba(255,255,255,.05);
+  --surface:#1C2230; --surface-2:#161B26; --ink:#F2F0E8; --muted:#9CA3AF; --line:#2E3648;
+  --math:#6FA0FF; --math-soft:#1B2A47; --math-lip:#3B6FD4;
+  --sci:#43C596; --sci-soft:#16332A; --sci-lip:#228B66;
+  --eng:#B094FF; --eng-soft:#292145; --eng-lip:#7454C9;
+  --cta-ink:#0C121D;
+  --gold:#FFCA3A; --gold-soft:#342A12; --gold-border:#66511C;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
 }
 
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{
-  background:var(--bg);
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+  background-size:24px 24px;
   color:var(--ink);
   font-family:var(--f-body);
   font-size:16px;
-  line-height:1.65;
+  line-height:1.6;
+  -webkit-tap-highlight-color:transparent;
 }
+
 .wrap{
-  max-width:560px;
+  max-width:740px;
   margin:0 auto;
-  padding-block:20px 44px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:22px 48px;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));
   display:flex;
   flex-direction:column;
-  gap:18px;
+  gap:22px;
 }
-h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.25;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
 .num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
-.em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
 
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand h1{font-size:1.8rem;font-weight:800}
-.brand p{margin:0;color:var(--muted);font-size:.94rem}
-.points{
-  display:flex;align-items:center;gap:6px;
-  background:var(--surface);border:2px solid var(--line);border-radius:999px;
-  padding:5px 14px 5px 10px;
-  font-family:var(--f-display);font-weight:800;font-size:1.2rem;white-space:nowrap;
-  box-shadow:0 2px 0 rgba(23,43,46,.08);
-}
-.points svg{width:23px;height:23px;flex:none}
-.star{fill:var(--gold)}
-
-.welcome{
-  background:var(--surface);
-  border:2px solid var(--line);
-  border-radius:20px;
-  padding:14px 18px;
+/* Top bar */
+.topbar{
   display:flex;
   align-items:center;
-  gap:14px;
+  justify-content:space-between;
+  gap:12px;
 }
-.welcome .hero-ico{
-  font-size:2.4rem;
-  width:56px;height:56px;
-  border-radius:16px;
+.brand-row{display:flex;align-items:center;gap:12px;min-width:0}
+.crest{
+  width:46px;height:46px;
+  border-radius:14px;
   background:var(--gold-soft);
-  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--gold-border);
+  display:grid;place-items:center;
   flex:none;
 }
-.welcome b{font-family:var(--f-display);font-size:1.15rem;display:block}
-.welcome p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.crest svg{width:26px;height:26px}
+.brand h1{font-size:1.55rem;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:.88rem}
 
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.theme-btn{
+  width:42px;height:42px;
+  border-radius:13px;
+  border:2px solid var(--line);
+  background:var(--surface);
+  display:grid;place-items:center;
+  box-shadow:0 2px 0 rgba(31,36,33,.06);
+  transition:transform .12s ease, border-color .12s ease;
+}
+.theme-btn:hover{border-color:var(--muted)}
+.theme-btn:active{transform:translateY(1px);box-shadow:none}
+.theme-btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.score-pill{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface);
+  border:2px solid var(--gold-border);
+  border-radius:999px;
+  padding:5px 14px 5px 10px;
+  font-family:var(--f-display);font-weight:800;font-size:1.15rem;
+  box-shadow:0 2px 0 rgba(229,154,0,.14);
+  white-space:nowrap;
+}
+.score-pill svg{width:21px;height:21px;flex:none}
+.star{fill:var(--gold)}
+
+/* Intro strip */
+.intro{
+  background:var(--surface);
+  border:2px solid var(--line);
+  border-radius:22px;
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  box-shadow:var(--shadow);
+}
+.intro-text h2{font-size:1.25rem;font-weight:800}
+.intro-text p{margin:3px 0 0;color:var(--muted);font-size:.92rem}
+.total-badge{
+  flex:none;
+  background:var(--surface-2);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:8px 14px;
+  text-align:center;
+  min-width:104px;
+}
+.total-badge b{display:block;font-family:var(--f-display);font-size:1.4rem;line-height:1.1;color:var(--ink)}
+.total-badge span{font-size:.78rem;color:var(--muted);font-weight:600}
+
+/* Subject cards */
 .subjects{
   display:grid;
-  gap:14px;
+  grid-template-columns:1fr;
+  gap:16px;
 }
 
 .subject-card{
+  position:relative;
   display:flex;
   flex-direction:column;
   gap:14px;
   text-decoration:none;
   color:inherit;
   background:var(--surface);
-  border:2.5px solid var(--line);
+  border:2px solid var(--line);
   border-radius:24px;
-  padding:18px;
-  box-shadow:var(--shadow);
+  padding:20px;
+  box-shadow:0 5px 0 var(--line);
   transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+  overflow:hidden;
 }
-.subject-card:hover{transform:translateY(-2px)}
-.subject-card:active{transform:translateY(2px);box-shadow:none}
-.subject-card:focus-visible{outline:3px solid var(--math);outline-offset:3px}
+.subject-card::before{
+  content:"";
+  position:absolute;
+  inset-block:0;
+  inset-inline-start:0;
+  width:7px;
+  background:var(--card-accent);
+}
+.subject-card.math{--card-accent:var(--math);--card-soft:var(--math-soft);--card-lip:var(--math-lip)}
+.subject-card.sci{--card-accent:var(--sci);--card-soft:var(--sci-soft);--card-lip:var(--sci-lip)}
+.subject-card.eng{--card-accent:var(--eng);--card-soft:var(--eng-soft);--card-lip:var(--eng-lip)}
 
-.subject-card.math{border-color:var(--math-border)}
-.subject-card.math:hover{border-color:var(--math)}
-.subject-card.sci{border-color:var(--sci-border)}
-.subject-card.sci:hover{border-color:var(--sci)}
-.subject-card.sci:focus-visible{outline-color:var(--sci)}
-.subject-card.eng{border-color:var(--eng-border)}
-.subject-card.eng:hover{border-color:var(--eng)}
-.subject-card.eng:focus-visible{outline-color:var(--eng)}
+.subject-card:hover{
+  transform:translateY(-2px);
+  border-color:var(--card-accent);
+  box-shadow:0 7px 0 color-mix(in srgb,var(--card-accent) 26%, var(--line));
+}
+.subject-card:active{
+  transform:translateY(3px);
+  box-shadow:0 1px 0 var(--line);
+}
+.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px}
 
-.card-top{display:flex;align-items:center;gap:14px}
-.subject-ico{
-  width:70px;height:70px;
-  border-radius:20px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:2.6rem;
+.card-head{display:flex;align-items:center;gap:16px}
+.emblem{
+  width:64px;height:64px;
+  border-radius:18px;
+  background:var(--card-soft);
+  display:grid;place-items:center;
   flex:none;
 }
-.math .subject-ico{background:var(--math-soft)}
-.sci .subject-ico{background:var(--sci-soft)}
-.eng .subject-ico{background:var(--eng-soft)}
+.emblem svg{width:36px;height:36px}
 
-.subject-info{flex:1;min-width:0}
-.subject-info h2{font-size:1.45rem;font-weight:800}
-.math .subject-info h2{color:var(--math)}
-.sci .subject-info h2{color:var(--sci)}
-.eng .subject-info h2{color:var(--eng)}
-.subject-info p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.card-titles{flex:1;min-width:0}
+.kicker{
+  display:inline-block;
+  font-size:.76rem;
+  font-weight:700;
+  color:var(--card-accent);
+  background:var(--card-soft);
+  border-radius:999px;
+  padding:2px 10px;
+  margin-bottom:4px;
+}
+.card-titles h3{font-size:1.42rem;font-weight:800;color:var(--ink)}
+.card-titles p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+
+/* Progress bar inside card */
+.prog-row{display:flex;align-items:center;gap:10px}
+.prog-track{
+  flex:1;
+  height:10px;
+  border-radius:999px;
+  background:var(--surface-2);
+  border:1.5px solid var(--line);
+  overflow:hidden;
+}
+.prog-fill{
+  height:100%;
+  width:0;
+  border-radius:999px;
+  background:var(--card-accent);
+  transition:width .4s ease;
+}
+.prog-label{font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap}
 
 .card-foot{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:12px;
   padding-top:12px;
-  border-top:2px dashed var(--line);
+  border-top:1.5px solid var(--line);
 }
-.meta{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-  font-size:.88rem;
-  font-weight:600;
-  color:var(--muted);
-}
-.pill{
-  display:inline-flex;align-items:center;gap:4px;
-  background:var(--surface-2);
-  border:1.5px solid var(--line);
-  border-radius:999px;
-  padding:3px 10px;
-  font-family:var(--f-display);
-  font-weight:700;
+.pts-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--f-display);font-weight:700;font-size:.98rem;
   color:var(--ink);
 }
-.pill svg{width:15px;height:15px}
+.pts-tag svg{width:18px;height:18px}
 
 .cta{
+  display:inline-flex;align-items:center;gap:6px;
   font-family:var(--f-display);
   font-weight:800;
-  font-size:1.05rem;
+  font-size:1rem;
   padding:8px 18px;
   border-radius:14px;
-  color:#fff;
+  background:var(--card-accent);
+  color:var(--cta-ink,#fff);
+  box-shadow:0 3px 0 var(--card-lip);
   white-space:nowrap;
 }
-.math .cta{background:var(--math)}
-.sci .cta{background:var(--sci)}
-.eng .cta{background:var(--eng)}
 
 .foot{
   color:var(--muted);
-  font-size:.82rem;
+  font-size:.84rem;
   text-align:center;
   margin:4px 0 0;
 }
 
-@media (max-width:400px){
-  .card-foot{flex-direction:column;align-items:stretch}
-  .cta{text-align:center}
+@media (max-width:520px){
+  .intro{flex-direction:column;align-items:stretch}
+  .total-badge{display:flex;align-items:center;justify-content:space-between;text-align:right}
+  .brand h1{font-size:1.35rem}
+  .card-foot{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
-  .subject-card{transition:none}
+  .subject-card,.prog-fill,.theme-btn{transition:none}
 }
 </style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="ar">
-  <header class="bar">
-    <div class="brand">
-      <h1>أبطال الصف الثاني</h1>
-      <p>الرياضيات والعلوم والإنجليزي · تعلّم والعب واجمع النجوم</p>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 3l3.6 7.4 8.1 1.1-5.9 5.6 1.5 8.1L16 21.3 8.7 25.2l1.5-8.1-5.9-5.6 8.1-1.1L16 3z" fill="var(--gold)" stroke="var(--gold-border)" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1>أبطال الصف الثاني</h1>
+        <p>الرياضيات · العلوم · اللغة الإنجليزية</p>
+      </div>
     </div>
-    <div class="points" title="مجموع نقاط كل المواد">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-      <span id="allPts" class="num">٠</span>
+    <div class="top-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل المظهر الفاتح والداكن" title="تبديل المظهر">
+        <svg id="themeIco" viewBox="0 0 24 24"></svg>
+      </button>
+      <div class="score-pill" title="مجموع نقاط كل المواد">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
+        <span id="allPts" class="num">٠</span>
+      </div>
     </div>
   </header>
 
-  <section class="welcome" aria-label="ترحيب">
-    <div class="hero-ico em" aria-hidden="true">🚀</div>
-    <div>
-      <b>أهلًا يا بطل! اختر مادتك الآن</b>
-      <p>اضغط على المادة التي تريد أن تتدرّب عليها، ونقاطك تُحفظ تلقائيًّا على هذا الجهاز.</p>
+  <section class="intro" aria-label="ملخص التقدم">
+    <div class="intro-text">
+      <h2>اختر مادتك وابدأ التحدّي</h2>
+      <p>تدريبات تفاعلية مبنية على كتب الصف الثاني الابتدائي، وتُحفظ نقاطك تلقائيًّا على هذا الجهاز.</p>
+    </div>
+    <div class="total-badge">
+      <b id="allDone" class="num">٠</b>
+      <span>دروس منجزة</span>
     </div>
   </section>
 
   <main class="subjects">
     <a class="subject-card math" href="./math/">
-      <div class="card-top">
-        <div class="subject-ico em" aria-hidden="true">🔢</div>
-        <div class="subject-info">
-          <h2>أبطال الجمع والطرح</h2>
-          <p>الرياضيات: القيمة المنزلية، الجمع والطرح، تمثيل البيانات وتحدّيات شاملة.</p>
+      <div class="card-head">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="4" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/>
+            <path d="M11 8v6M8 11h6" stroke="var(--math)" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="22" y="4" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/>
+            <path d="M26 11h6" stroke="var(--math)" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="4" y="22" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/>
+            <path d="M8.5 26.5l5 5M13.5 26.5l-5 5" stroke="var(--math)" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="22" y="22" width="14" height="14" rx="4" fill="var(--math)"/>
+            <path d="M26 27.5h6M26 31h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-titles">
+          <span class="kicker">الرياضيات</span>
+          <h3>أبطال الجمع والطرح</h3>
+          <p>القيمة المنزلية، الجمع والطرح بإعادة التجميع، تمثيل البيانات والأنماط.</p>
         </div>
       </div>
+      <div class="prog-row">
+        <div class="prog-track"><div class="prog-fill" id="mathBar"></div></div>
+        <span class="prog-label num" id="mathDone">٠ من ٥٣ درسًا</span>
+      </div>
       <div class="card-foot">
-        <div class="meta">
-          <span class="pill">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-            <span id="mathPts" class="num">٠</span> نقطة
-          </span>
-          <span id="mathDone"></span>
-        </div>
+        <span class="pts-tag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
+          <span id="mathPts" class="num">٠</span> نقطة
+        </span>
         <span class="cta">ابدأ الرياضيات ←</span>
       </div>
     </a>
 
     <a class="subject-card sci" href="./science/">
-      <div class="card-top">
-        <div class="subject-ico em" aria-hidden="true">🌿</div>
-        <div class="subject-info">
-          <h2>أبطال العلوم</h2>
-          <p>العلوم: النباتات والحيوانات، المواطن، اليابسة والماء، وموارد الأرض مع القراءة الصوتية.</p>
+      <div class="card-head">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 33V17" stroke="var(--sci)" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M20 19C20 11.5 26 7 33 7c0 7.5-4.5 13-13 12z" fill="var(--sci)" opacity=".22" stroke="var(--sci)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M20 23C20 16.5 14.5 12 8 12c0 6.5 4 11 12 11z" fill="var(--sci)" stroke="var(--sci)" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12 33h16" stroke="var(--sci)" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-titles">
+          <span class="kicker">العلوم · قراءة صوتية</span>
+          <h3>أبطال العلوم</h3>
+          <p>النباتات والحيوانات، المواطن وسلاسل الغذاء، اليابسة والماء، وموارد الأرض.</p>
         </div>
       </div>
+      <div class="prog-row">
+        <div class="prog-track"><div class="prog-fill" id="sciBar"></div></div>
+        <span class="prog-label num" id="sciDone">٠ من ٢٢ درسًا</span>
+      </div>
       <div class="card-foot">
-        <div class="meta">
-          <span class="pill">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-            <span id="sciPts" class="num">٠</span> نقطة
-          </span>
-          <span id="sciDone"></span>
-        </div>
+        <span class="pts-tag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
+          <span id="sciPts" class="num">٠</span> نقطة
+        </span>
         <span class="cta">ابدأ العلوم ←</span>
       </div>
     </a>
+
     <a class="subject-card eng" href="./english/">
-      <div class="card-top">
-        <div class="subject-ico em" aria-hidden="true">🔤</div>
-        <div class="subject-info">
-          <h2>أبطال الإنجليزي <bdi dir="ltr" style="font-size:.8em">English Heroes</bdi></h2>
-          <p>اللغة الإنجليزية، كتاب <bdi dir="ltr">We Can! 2</bdi>: التحية والمشاعر والملابس والأفعال والطبيعة والأصوات، مع الاستماع والقراءة الصوتية.</p>
+      <div class="card-head">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="5" y="7" width="30" height="23" rx="6" fill="var(--eng)" opacity=".16" stroke="var(--eng)" stroke-width="2.4"/>
+            <path d="M13 30l-3 5 7-5" fill="var(--eng)" opacity=".16" stroke="var(--eng)" stroke-width="2.4" stroke-linejoin="round"/>
+            <text x="20" y="23" text-anchor="middle" fill="var(--eng)" font-family="Baloo Bhaijaan 2,system-ui,sans-serif" font-weight="800" font-size="14">Aa</text>
+          </svg>
+        </div>
+        <div class="card-titles">
+          <span class="kicker">اللغة الإنجليزية · <bdi dir="ltr">We Can! 2</bdi></span>
+          <h3>أبطال الإنجليزي <bdi dir="ltr" style="font-size:.82em;font-weight:700;color:var(--muted)">English Heroes</bdi></h3>
+          <p>المحادثة والمشاعر والملابس والأفعال والطبيعة والأصوات، مع الاستماع والنطق.</p>
         </div>
       </div>
+      <div class="prog-row">
+        <div class="prog-track"><div class="prog-fill" id="engBar"></div></div>
+        <span class="prog-label num" id="engDone">٠ من ٢٥ درسًا</span>
+      </div>
       <div class="card-foot">
-        <div class="meta">
-          <span class="pill">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-            <span id="engPts" class="num">٠</span> نقطة
-          </span>
-          <span id="engDone"></span>
-        </div>
+        <span class="pts-tag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
+          <span id="engPts" class="num">٠</span> نقطة
+        </span>
         <span class="cta">ابدأ الإنجليزي ←</span>
       </div>
     </a>
@@ -288,6 +413,26 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
 (function(){
   const AR='٠١٢٣٤٥٦٧٨٩';
   const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+  const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  const MOON='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+  function isDark(){
+    const t=document.documentElement.dataset.theme;
+    if(t==='dark') return true;
+    if(t==='light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function paintTheme(){
+    document.getElementById('themeIco').innerHTML=isDark()?SUN:MOON;
+  }
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const next=isDark()?'light':'dark';
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem('abtal-theme',next)}catch(e){}
+    paintTheme();
+  });
+  paintTheme();
+
   const readStore=key=>{
     try{
       const s=JSON.parse(localStorage.getItem(key)||'null');
@@ -295,23 +440,29 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
     }catch(e){}
     return {total:0, best:{}};
   };
+
+  function setSubject(prefix, store, totalLessons){
+    const done=Object.keys(store.best).length;
+    const pct=Math.min(100, Math.round((done/totalLessons)*100));
+    document.getElementById(prefix+'Pts').textContent=ar(store.total);
+    document.getElementById(prefix+'Bar').style.width=pct+'%';
+    document.getElementById(prefix+'Done').textContent=`${ar(done)} من ${ar(totalLessons)} درسًا`;
+    return done;
+  }
+
   function renderStats(){
     const m=readStore('abtal-math-v1');
     const s=readStore('abtal-science-v1');
     const e=readStore('abtal-english-v1');
     document.getElementById('allPts').textContent=ar(m.total+s.total+e.total);
-    document.getElementById('engPts').textContent=ar(e.total);
-    const eCount=Object.keys(e.best).length;
-    document.getElementById('engDone').textContent=eCount?`أنجزت ${ar(eCount)} ${eCount===1?'درس':'دروس'}`:'';
-    document.getElementById('mathPts').textContent=ar(m.total);
-    document.getElementById('sciPts').textContent=ar(s.total);
-    const mCount=Object.keys(m.best).length;
-    const sCount=Object.keys(s.best).length;
-    document.getElementById('mathDone').textContent=mCount?`أنجزت ${ar(mCount)} ${mCount===1?'درس':'دروس'}`:'';
-    document.getElementById('sciDone').textContent=sCount?`أنجزت ${ar(sCount)} ${sCount===1?'درس':'دروس'}`:'';
+    const totalDone=
+      setSubject('math', m, 53) +
+      setSubject('sci', s, 22) +
+      setSubject('eng', e, 25);
+    document.getElementById('allDone').textContent=ar(totalDone);
   }
   renderStats();
-  window.addEventListener('pageshow', renderStats);
+  window.addEventListener('pageshow', ()=>{paintTheme();renderStats()});
 })();
 </script>
 </body>
