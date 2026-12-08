@@ -20,6 +20,7 @@
   --eng:#6D42C7; --eng-soft:#F0EAFE; --eng-lip:#532EA3;
   --arb:#B4441A; --arb-soft:#FBEADF; --arb-lip:#8C3311;
   --gold:#E59A00; --gold-soft:#FFF4D6; --gold-border:#F3D27A;
+  --bad:#C93B2B; --bad-soft:#FDE6E3; --bad-lip:#9B2B1E;
   --shadow:0 4px 0 rgba(31,36,33,.08);
   --f-display:"Baloo Bhaijaan 2","Noto Sans Arabic","Dubai",system-ui,sans-serif;
   --f-body:"Noto Sans Arabic","Dubai","Segoe UI",system-ui,sans-serif;
@@ -34,6 +35,7 @@
   --arb:#F08A5D; --arb-soft:#3A2016; --arb-lip:#B85A33;
   --cta-ink:#0C121D;
   --gold:#FFCA3A; --gold-soft:#342A12; --gold-border:#66511C;
+  --bad:#FF8070; --bad-soft:#3E1F1C; --bad-lip:#B84436;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -46,6 +48,7 @@
   --arb:#F08A5D; --arb-soft:#3A2016; --arb-lip:#B85A33;
   --cta-ink:#0C121D;
   --gold:#FFCA3A; --gold-soft:#342A12; --gold-border:#66511C;
+  --bad:#FF8070; --bad-soft:#3E1F1C; --bad-lip:#B84436;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
 }
 
@@ -112,6 +115,66 @@ button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .theme-btn:hover{border-color:var(--muted)}
 .theme-btn:active{transform:translateY(1px);box-shadow:none}
 .theme-btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.reset-btn:hover{border-color:var(--bad)}
+.reset-btn:hover svg{stroke:var(--bad)}
+
+/* Warning modal */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(15,20,28,.55);
+  display:grid;place-items:center;
+  padding:18px;
+}
+.modal-backdrop[hidden]{display:none!important}
+.modal-card{
+  width:100%;max-width:420px;
+  background:var(--surface);
+  border:2px solid var(--line);
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+  display:flex;flex-direction:column;gap:14px;
+  text-align:center;
+}
+.modal-ico{
+  width:56px;height:56px;margin:0 auto;
+  border-radius:16px;
+  background:var(--bad-soft);
+  display:grid;place-items:center;
+}
+.modal-ico svg{width:30px;height:30px;stroke:var(--bad);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.modal-card h3{font-size:1.35rem;font-weight:800;color:var(--ink)}
+.modal-card p{margin:0;color:var(--muted);font-size:.95rem;line-height:1.65}
+.modal-summary{
+  background:var(--surface-2);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:10px 14px;
+  font-family:var(--f-display);font-weight:700;font-size:.98rem;color:var(--ink);
+}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.modal-actions button{
+  flex:1;min-height:48px;border-radius:14px;
+  font-family:var(--f-display);font-weight:800;font-size:1.05rem;
+}
+.btn-cancel{
+  background:var(--surface-2);color:var(--ink);
+  border:2px solid var(--line);
+}
+.btn-cancel:hover{border-color:var(--muted)}
+.btn-danger{
+  background:var(--bad);color:#fff;border:0;
+  box-shadow:0 3px 0 var(--bad-lip);
+}
+.btn-danger:active{transform:translateY(2px);box-shadow:none}
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:60;
+  background:var(--ink);color:var(--bg);
+  font-family:var(--f-display);font-weight:700;font-size:.98rem;
+  padding:10px 20px;border-radius:999px;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);
+}
+.toast[hidden]{display:none!important}
 
 .score-pill{
   display:flex;align-items:center;gap:6px;
@@ -429,6 +492,9 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
       </div>
     </div>
     <div class="top-actions">
+      <button class="theme-btn reset-btn" id="resetBtn" type="button" aria-label="تصفير النقاط" title="تصفير النقاط">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل المظهر الفاتح والداكن" title="تبديل المظهر">
         <svg id="themeIco" viewBox="0 0 24 24"></svg>
       </button>
@@ -466,6 +532,22 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
 
   <p class="foot">بوابة الأبطال للمرحلة الابتدائية · يمكنك التنقّل بين الصفوف والفصول والمواد في أي وقت.</p>
 </div>
+
+<div class="modal-backdrop" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="modal-card">
+    <div class="modal-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <h3 id="resetTitle">تصفير جميع النقاط؟</h3>
+    <p>تنبيه: سيؤدي هذا الإجراء إلى حذف جميع النقاط وأفضل النتائج المسجّلة في كل المواد على هذا الجهاز، ولا يمكن التراجع عنه بعد التأكيد.</p>
+    <div class="modal-summary" id="resetSummary"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="cancelResetBtn">إلغاء</button>
+      <button type="button" class="btn-danger" id="confirmResetBtn">نعم، صفّر النقاط</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -669,6 +751,47 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
     activeSem=b.dataset.sem;
     try{localStorage.setItem('abtal-sem',activeSem)}catch(_){}
     render();
+  });
+
+  /* Reset scores modal */
+  const resetModal=document.getElementById('resetModal');
+  const resetSummary=document.getElementById('resetSummary');
+  const cancelResetBtn=document.getElementById('cancelResetBtn');
+  const confirmResetBtn=document.getElementById('confirmResetBtn');
+  const toastEl=document.getElementById('toast');
+  let toastTimer=null;
+  function showToast(msg){
+    clearTimeout(toastTimer);
+    toastEl.textContent=msg;
+    toastEl.hidden=false;
+    toastTimer=setTimeout(()=>{toastEl.hidden=true},2800);
+  }
+  function openResetModal(){
+    let totalPts=0,totalDone=0;
+    CURRICULUM.forEach(y=>y.semesters.forEach(s=>s.subjects.forEach(sub=>{
+      if(!sub.storeKey) return;
+      const st=readStore(sub.storeKey);
+      totalPts+=st.total;
+      totalDone+=Object.keys(st.best).length;
+    })));
+    resetSummary.textContent=totalPts||totalDone
+      ?`سيتم مسح ${ar(totalPts)} نقطة و ${ar(totalDone)} دروس منجزة.`
+      :'العدادات حاليًّا عند الصفر (٠ نقطة).';
+    resetModal.hidden=false;
+    cancelResetBtn.focus();
+  }
+  function closeResetModal(){resetModal.hidden=true}
+  document.getElementById('resetBtn').addEventListener('click',openResetModal);
+  cancelResetBtn.addEventListener('click',closeResetModal);
+  resetModal.addEventListener('click',e=>{if(e.target===resetModal)closeResetModal()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!resetModal.hidden)closeResetModal()});
+  confirmResetBtn.addEventListener('click',()=>{
+    CURRICULUM.forEach(y=>y.semesters.forEach(s=>s.subjects.forEach(sub=>{
+      if(sub.storeKey){try{localStorage.removeItem(sub.storeKey)}catch(e){}}
+    })));
+    closeResetModal();
+    render();
+    showToast('تم تصفير جميع النقاط بنجاح');
   });
 
   render();
