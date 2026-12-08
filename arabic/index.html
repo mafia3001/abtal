@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>أبطال لغتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('abtal-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<style>
+/* Layout: centered column (max 600px): home with collapsible chapters, then question card, answer area and explanation. */
+:root{
+  --bg:#FBF8F1; --bg-dot:rgba(160,142,110,.14); --surface:#FFFFFF; --surface-2:#F5F0E4; --ink:#1F2421; --muted:#63675E; --line:#E4DCCB;
+  --accent:#B4441A; --accent-ink:#FFFFFF; --accent-soft:#FBEADF;
+  --sky:#2563EB; --sky-soft:#EBF2FF; --sun:#E59A00; --sun-soft:#FFF4D6;
+  --good:#15805D; --good-soft:#DFF5EA; --bad:#C93B2B; --bad-soft:#FDE6E3;
+  --shadow:0 3px 0 rgba(31,36,33,.08);
+  --f-display:"Baloo Bhaijaan 2","Noto Sans Arabic","Dubai",system-ui,sans-serif;
+  --f-body:"Noto Sans Arabic","Dubai","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#131720; --bg-dot:rgba(255,255,255,.05); --surface:#1C2230; --surface-2:#161B26; --ink:#F2F0E8; --muted:#9CA3AF; --line:#2E3648;
+  --accent:#F08A5D; --accent-ink:#2A1006; --accent-soft:#3A2016;
+  --sky:#6FA0FF; --sky-soft:#1B2A47; --sun:#FFCA3A; --sun-soft:#342A12;
+  --good:#43C596; --good-soft:#16332A; --bad:#FF8070; --bad-soft:#3E1F1C;
+  --shadow:0 3px 0 rgba(0,0,0,.38); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#131720; --bg-dot:rgba(255,255,255,.05); --surface:#1C2230; --surface-2:#161B26; --ink:#F2F0E8; --muted:#9CA3AF; --line:#2E3648;
+  --accent:#F08A5D; --accent-ink:#2A1006; --accent-soft:#3A2016;
+  --sky:#6FA0FF; --sky-soft:#1B2A47; --sun:#FFCA3A; --sun-soft:#342A12;
+  --good:#43C596; --good-soft:#16332A; --bad:#FF8070; --bad-soft:#3E1F1C;
+  --shadow:0 3px 0 rgba(0,0,0,.38); color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:radial-gradient(var(--bg-dot) 1.25px,transparent 1.25px);background-size:24px 24px;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:920px;margin:0 auto;padding-block:20px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+#play,#result{width:100%;max-width:640px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+.em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
+
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px}
+.brand h1{font-size:1.65rem;font-weight:800}
+.brand p{margin:0;color:var(--muted);font-size:.9rem}
+.points{display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 10px;font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space:nowrap}
+.points svg{width:22px;height:22px}
+.star{fill:var(--sun)}
+.tools{display:flex;justify-content:center;gap:8px;width:100%}
+.read-btn{background:var(--sky-soft);color:var(--sky);border:2px solid var(--sky);border-radius:999px;padding:6px 16px;font-family:var(--f-display);font-weight:700;font-size:1rem}
+.read-btn:active{transform:translateY(1px)}
+.icon-btn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.note{font-size:.82rem;color:var(--muted);text-align:center;margin:0}
+.icon-btn{background:var(--surface);border:2px solid var(--line);border-radius:13px;padding:6px 12px;font-weight:700;text-decoration:none;color:inherit;display:inline-flex;align-items:center;box-shadow:0 2px 0 rgba(31,36,33,.06);transition:border-color .12s ease,transform .12s ease}
+.icon-btn:hover{border-color:var(--accent)}
+.icon-btn:active{transform:translateY(1px);box-shadow:none}
+.theme-btn{width:38px;height:38px;padding:0;justify-content:center}
+.theme-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.idea{background:var(--surface);border:2px solid var(--line);border-inline-start:6px solid var(--accent);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.idea b{font-family:var(--f-display);font-size:1.05rem}
+.idea p{margin:2px 0 0}
+.levels{display:grid;gap:10px}
+details.chap{background:var(--surface);border:2px solid var(--line);border-radius:18px}
+details.chap>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:12px}
+details.chap>summary::-webkit-details-marker{display:none}
+details.chap>summary .ico{font-size:1.9rem;flex:none}
+details.chap>summary .tt{flex:1;min-width:0}
+details.chap>summary h2{font-size:1.1rem;font-weight:800}
+details.chap>summary small{display:block;color:var(--muted);font-weight:600;font-size:.82rem}
+details.chap>summary::after{content:"▾";font-size:1.2rem;color:var(--muted);transition:transform .2s}
+details.chap[open]>summary::after{transform:rotate(180deg)}
+details.chap>.levels{padding:0 10px 12px}
+.lvl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;text-align:right;background:var(--surface-2);border:2px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.lvl:hover{border-color:var(--accent)}
+.lvl h3{font-size:1.05rem;font-weight:700}
+.lvl small{color:var(--muted);font-size:.86rem;grid-column:1}
+.lvl .ex{grid-row:1 / span 2;grid-column:2;font-size:1.9rem;background:var(--surface);border-radius:12px;padding:4px 10px}
+.lvl .tag{display:inline-block;margin-inline-start:6px;font-size:.74rem;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:0 8px;vertical-align:middle;white-space:nowrap}
+.best{font-size:.82rem;color:var(--good);font-weight:600}
+.lenpick{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.lenpick b{font-family:var(--f-display);font-size:1.05rem}
+.lenpick button{min-width:50px;min-height:44px;padding:0 6px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.lenpick button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.foot{color:var(--muted);font-size:.8rem;text-align:center}
+
+.prog{display:flex;align-items:center;gap:10px}
+.prog-track{flex:1;height:12px;background:var(--surface);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:var(--good);border-radius:999px;transition:width .3s}
+.prog span{font-family:var(--f-display);font-weight:700;white-space:nowrap}
+
+.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.task{font-family:var(--f-display);font-size:1.3rem;font-weight:700;text-align:center}
+.prompt{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.big-em{font-size:3.2rem;text-align:center;line-height:1.2;letter-spacing:.05em}
+.bigw{font-family:var(--f-display);font-size:2.4rem;font-weight:800;text-align:center;line-height:1.6}
+.stmt{font-family:var(--f-display);font-size:1.45rem;font-weight:700;text-align:center;line-height:1.55}
+.big-em.sm{font-size:2.1rem}
+.emrow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:1.7rem}
+.fb{width:100%;border-radius:14px;padding:10px 14px;font-weight:600;text-align:center}
+.fb.good{background:var(--good-soft);color:var(--good)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.info{background:var(--accent-soft);color:var(--accent)}
+.fb small{display:block;font-weight:500;color:var(--ink);margin-top:2px}
+
+.choices{display:grid;gap:10px;width:100%}
+.choices.two{grid-template-columns:1fr 1fr}
+.choice{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--surface);box-shadow:var(--shadow);font-family:var(--f-display);font-weight:700;font-size:1.15rem;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice.ok{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.choice.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.choice[disabled]{cursor:default}
+
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.slot{min-width:86px;min-height:78px;border-radius:14px;border:2.5px dashed var(--accent);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;font-family:var(--f-display);font-weight:700;font-size:.95rem}
+.slot .n{color:var(--accent);font-size:.8rem}
+.slot.filled{border-style:solid;background:var(--accent-soft)}
+.slot.ok{border-color:var(--good);background:var(--good-soft)}
+.slot.no{border-color:var(--bad);background:var(--bad-soft)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;padding-top:10px;border-top:2px dashed var(--line)}
+.chip{min-width:86px;min-height:70px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;font-family:var(--f-display);font-weight:700;font-size:.95rem}
+.chip .em,.slot .em{font-size:1.7rem}
+.chip:hover{border-color:var(--accent)}
+.chip[disabled]{opacity:.35}
+
+.actions{display:flex;gap:10px}
+.btn{flex:1;min-height:54px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:800;font-size:1.25rem;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.btn.good{background:var(--good);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--good) 60%,#000)}
+
+.explain{background:var(--surface);border:2px solid var(--sky);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.explain h2{font-size:1.25rem;font-weight:800;color:var(--sky)}
+.why{margin:0;font-size:1.08rem}
+.ans-line{font-family:var(--f-display);font-weight:800;font-size:1.25rem;text-align:center;background:var(--surface-2);border-radius:12px;padding:6px}
+.seqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.seqrow .it{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;padding:6px;border-radius:12px;background:var(--surface-2);font-family:var(--f-display);font-weight:700;font-size:.9rem;text-align:center}
+.seqrow .it .em{font-size:1.7rem}
+.seqrow .arr{color:var(--sky);font-weight:800;font-size:1.3rem}
+.pupa{width:28px;height:30px;display:block}
+
+.result{text-align:center;align-items:center}
+.big-stars{display:flex;gap:6px;justify-content:center}
+.big-stars svg{width:56px;height:56px}
+.big-stars .off{fill:var(--line)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.stat div{background:var(--surface-2);border-radius:14px;padding:10px}
+.stat b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}.prog-fill{transition:none}}
+@media (min-width:700px){details.chap>.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (max-width:420px){.choices.two{grid-template-columns:1fr}.brand h1{font-size:1.38rem}.icon-btn{padding:5px 10px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="ar">
+  <section id="home">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="bar">
+        <div class="brand"><h1>أبطال لغتي</h1><p>لغتي الصف الثاني الابتدائي · الجزء الأول</p></div>
+        <div class="bar-actions">
+          <a class="icon-btn" href="../">→ المواد</a>
+          <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="تبديل المظهر" title="تبديل المظهر"><svg id="themeIco" viewBox="0 0 24 24"></svg></button>
+          <div class="points" title="مجموع النقاط"><svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg><span id="totalPts" class="num">٠</span></div>
+        </div>
+      </div>
+      <div class="idea"><b>كيف ألعب؟</b><p>افتح فصلًا واختر درسًا، ثم أجب عن الأسئلة. كل إجابة صحيحة تعطيك نقاطًا، وإذا أخطأت أشرح لك الفكرة.</p></div>
+      <div class="lenpick" id="lenPick" role="group" aria-label="عدد الأسئلة"><b>عدد الأسئلة:</b><button type="button" data-n="10">١٠</button><button type="button" data-n="15">١٥</button><button type="button" data-n="20">٢٠</button></div>
+      <div class="levels" id="levels"></div>
+      <p class="foot">اختر عدد الأسئلة في كل جولة: ١٠ أو ١٥ أو ٢٠.<br>لكل إجابة صحيحة ١٠ نقاط، ومكافأة ٥ نقاط عند ٣ إجابات صحيحة متتالية.</p>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="bar">
+        <button class="icon-btn" id="backBtn" type="button">→ الدروس</button>
+        <button class="icon-btn" id="autoBtn" type="button" aria-pressed="true">🔊 قراءة تلقائية</button>
+        <div class="points"><svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg><span id="roundPts" class="num">٠</span></div>
+      </div>
+      <div class="prog"><div class="prog-track"><div class="prog-fill" id="progFill" style="width:0"></div></div><span id="progTxt"></span></div>
+      <div class="card" id="taskCard">
+        <div class="tools"><button class="read-btn" id="readBtn" type="button">🔊 اقرأ السؤال</button></div>
+        <p class="note" id="voiceNote" hidden>لا يوجد صوت عربي مثبّت في هذا المتصفح. جرّب فتح الصفحة في <b>Microsoft Edge</b> أو من الجوال، أو أضف صوتًا عربيًّا من إعدادات الجهاز.</p>
+        <div class="task" id="taskTitle"></div>
+        <div class="prompt" id="promptBox" hidden></div>
+        <div id="answerBox" style="width:100%"></div>
+        <div class="fb" id="fb" hidden></div>
+      </div>
+      <div class="actions" id="checkArea" hidden><button class="btn" id="checkBtn" type="button" disabled>تحقّق</button></div>
+      <div id="explainBox" hidden></div>
+      <div class="actions" id="nextArea" hidden><button class="btn good" id="nextBtn" type="button">السؤال التالي ←</button></div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card result">
+      <h2 id="resTitle" style="font-size:1.7rem"></h2>
+      <div class="big-stars" id="resStars"></div>
+      <div class="stat">
+        <div><b id="resCorrect" class="num"></b><span>إجابات صحيحة</span></div>
+        <div><b id="resPts" class="num"></b><span>نقاط هذه الجولة</span></div>
+      </div>
+      <p id="resMsg" style="margin:0"></p>
+      <div class="actions" style="width:100%"><button class="btn" id="againBtn" type="button">العب مرة أخرى</button><button class="btn ghost" id="homeBtn" type="button">الدروس</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="./audio/manifest.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const STAR='<svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>';
+const MAXQ=10;
+
+/* ---------- question builders ---------- */
+const MC=(q,ans,wrong,why,show)=>({t:'mc',q,ans,wrong,why,show});
+const TF=(s,a,why,show)=>({t:'tf',q:'هل هذه العبارة صحيحة؟',show:`<div class="stmt">${s}</div>${show||''}`,a,why});
+const OR=(q,items,why)=>({t:'or',q,items,why});
+const EM=s=>`<div class="big-em em${Array.from(s).length>6?' sm':''}">${s}</div>`;
+const PUPA='<svg class="pupa" viewBox="0 0 28 30" aria-hidden="true"><path d="M14 0v7" stroke="#8a6b3f" stroke-width="2" fill="none"/><ellipse cx="14" cy="19" rx="6.5" ry="10.5" fill="#7a9a3a" stroke="#4d6a1f" stroke-width="1.5"/></svg>';
+
+const REP=(n,f)=>Array.from({length:n},f).flat();
+const gen=(f,n)=>()=>REP(n,f);
+/* ---------- data tables ---------- */
+const W=s=>`<div class="bigw">${s}</div>`;
+const ST=s=>`<div class="stmt">${s}</div>`;
+const OS=(q,items,why,show)=>Object.assign(OR(q,items,why),{show});
+
+/* مرادفات وأضداد من نصوص الدروس */
+const SYN=[
+ ['ترتبطنا بهم','تصلنا بهم','silah'],['الأرحام','الأقارب','silah'],['تفقّد أحوالهم','السؤال عنهم','silah'],['مفيدة','نافعة','silah'],
+ ['صحب','رافق','jaddi'],['أعتذر','أطلب السماح','jaddi'],['نادم','آسف','jaddi'],['عطوف','رحيم','jaddi'],['حزينًا','مهمومًا','jaddi'],
+ ['القضبان','مسار القطار','sadiqan'],['ندم','أسف','sadiqan'],['غضب','انفعل','sadiqan'],['قصد','نيّة','sadiqan'],['صرخ','صاح','sadiqan'],
+ ['مذعورًا','خائفًا','jar'],['كثيف','كثير','jar'],['إطفاء','إخماد','jar'],['يتصاعد','يرتفع','jar'],['أبلغ','أخبر','jar'],
+ ['المقدسة','المطهّرة','mudun'],['هاجر','رحل','mudun'],['يفد','يقدم','mudun'],['مشاعر الحج','أماكن الحج','mudun'],['مناسك الحج','عبادات الحج وأعماله','mudun'],
+ ['أشار إليه','دلّ عليه','alam'],['أعتزّ','أفتخر','alam'],['يزهو','يفخر','alam'],['تبسّم','ابتسم','alam'],['معرض','مكان عرض','alam'],
+ ['يبذر','يزرع','qamh'],['يشقّ طريقه إلى سطح الأرض','يظهر فوق الأرض','qamh'],['المطحنة','مكان طحن الحبوب','qamh'],['يحصدون','يجمعون الزرع','qamh'],['دقيقًا','طحينًا','qamh'],
+ ['السعف','ورق النخل','nakhla'],['سميك','غليظ','nakhla'],['ممتدة','طويلة','nakhla'],['تلين','تصبح ليّنة','nakhla'],['قديمًا','في الماضي','nakhla']];
+const ANT=[
+ ['أحب','أكره','silah'],['أفراحهم','أحزانهم','silah'],['القريب','البعيد','silah'],['مساعدتهم','خذلانهم','silah'],
+ ['طاعة','عصيان','jaddi'],['أخفض','أرفع','jaddi'],['حزينًا','سعيدًا','jaddi'],['أخطأت','أصبت','jaddi'],['أمس','غدًا','jaddi'],
+ ['الجديد','القديم','sadiqan'],['غضب','رضي','sadiqan'],['سقط','ارتفع','sadiqan'],['تكسّر','سَلِم','sadiqan'],['صرخ','همس','sadiqan'],
+ ['مذعورًا','مطمئنًا','jar'],['كثيف','قليل','jar'],['إطفاء','إشعال','jar'],['الصغير','الكبير','jar'],['أسرع','أبطأ','jar'],
+ ['توفي','وُلد','mudun'],['بدأت','انتهت','mudun'],['الأولى','الأخيرة','mudun'],['الحبيب','البغيض','mudun'],
+ ['أغيّر','أحافظ','alam'],['بسرعة','ببطء','alam'],['القوة','الضعف','alam'],['العدل','الظلم','alam'],['جلس','قام','alam'],
+ ['ناعمة','خشنة','qamh'],['يغطيني','يكشفني','qamh'],['يزداد','ينقص','qamh'],['تكبر','تصغر','qamh'],['تجفّ','تبتلّ','qamh'],
+ ['سميك','رقيق','nakhla'],['تشدّني','ترخيني','nakhla'],['جميل','قبيح','nakhla'],['قوية','ضعيفة','nakhla'],['قديمًا','حديثًا','nakhla']];
+const synQ=r=>MC(`ما معنى كلمة «${r[0]}»؟`,r[1],SYN.filter(x=>x!==r&&x[1]!==r[1]).map(x=>x[1]).sort(()=>Math.random()-.5).slice(0,6),`«${r[0]}» تعني: ${r[1]}.`);
+const antQ=r=>MC(`ما ضدّ كلمة «${r[0]}»؟`,r[1],ANT.filter(x=>x!==r&&x[1]!==r[1]).map(x=>x[1]).sort(()=>Math.random()-.5).slice(0,6),`ضدّ «${r[0]}» هو «${r[1]}».`);
+const vocab=id=>()=>SYN.filter(r=>r[2]===id).map(synQ).concat(ANT.filter(r=>r[2]===id).map(antQ));
+const vocabAll=()=>[...Array(3)].map(()=>synQ(pick(SYN))).concat([...Array(3)].map(()=>antQ(pick(ANT))));
+
+/* المفرد والمثنى والجمع */
+const NUMW=[['مسجد','مسجدان','مساجد'],['صديق','صديقان','أصدقاء'],['مدينة','مدينتان','مدن'],['علم','علمان','أعلام'],['كتاب','كتابان','كتب'],
+ ['شجرة','شجرتان','أشجار'],['سنبلة','سنبلتان','سنابل'],['منزل','منزلان','منازل'],['لعبة','لعبتان','ألعاب'],['قصة','قصتان','قصص'],
+ ['حريق','حريقان','حرائق'],['صحيفة','صحيفتان','صحف'],['تلميذ','تلميذان','تلاميذ'],['حصة','حصتان','حصص'],['قطار','قطاران','قطارات'],
+ ['سيارة','سيارتان','سيارات'],['جار','جاران','جيران'],['طالب','طالبان','طلاب'],['حقل','حقلان','حقول'],['نخلة','نخلتان','نخيل'],
+ ['موضوع','موضوعان','مواضيع'],['تلميذة','تلميذتان','تلميذات'],['معلم','معلمان','معلمون'],['فرن','فرنان','أفران'],['جذر','جذران','جذور']];
+const NUMN=['مفرد','مثنى','جمع'];
+function numQ(){const r=pick(NUMW),k=rnd(0,5);
+ if(k<=2){const i=k;return MC(`كلمة «${r[i]}» هي:`,NUMN[i],NUMN.filter((_,j)=>j!==i),`المفرد لواحد، والمثنى لاثنين (ينتهي بـ ان)، والجمع لأكثر من اثنين. «${r[i]}» ${NUMN[i]}.`,W(r[i]))}
+ const oth=NUMW.filter(x=>x!==r);
+ if(k===3)return MC(`ما جمع كلمة «${r[0]}»؟`,r[2],[r[1],...oth.map(x=>x[2]).sort(()=>Math.random()-.5).slice(0,3)],`جمع «${r[0]}» هو «${r[2]}».`);
+ if(k===4)return MC(`ما مثنى كلمة «${r[0]}»؟`,r[1],[r[2],r[0],...oth.map(x=>x[1]).sort(()=>Math.random()-.5).slice(0,2)],`المثنى: أزيد على المفرد ألفًا ونونًا: «${r[1]}».`);
+ return MC(`ما مفرد كلمة «${r[2]}»؟`,r[0],[r[1],...oth.map(x=>x[0]).sort(()=>Math.random()-.5).slice(0,3)],`مفرد «${r[2]}» هو «${r[0]}».`)}
+
+/* ال الشمسية والقمرية */
+const QAMAR=['القمر','الكتاب','المدينة','الكعبة','الباب','الجد','الحقل','الفرن','الخبز','العلم','الأم','الماء','الولد','الهاتف','البيت','الإسلام','المسجد','الغرفة','الفلاح','الكعك','اليوم','القطار'];
+const SHAMS=['الشمس','الرسول','الطيبة','الدفاع','السيف','النخلة','الزيتون','التلميذ','الصديق','الجار','الذهب','الرمل','الليل','النور','السماء','الثمار','الدقيق','الطريق','التراب','السعف','الشجرة','الضيف'];
+function lamQ(){const k=rnd(0,2);
+ if(k===0){const s=Math.random()<.5,w=pick(s?SHAMS:QAMAR);return MC(`«ال» في كلمة «${w}»:`,s?'ال الشمسية':'ال القمرية',[s?'ال القمرية':'ال الشمسية'],s?`في «${w}» لا تُنطق اللام، ويُشدَّد الحرف بعدها؛ فهي ال الشمسية.`:`في «${w}» تُنطق اللام ساكنة؛ فهي ال القمرية.`,W(w))}
+ if(k===1){const w=pick(SHAMS);return MC('أختار الكلمة التي فيها «ال» الشمسية:',w,shuf(QAMAR).slice(0,4),`«${w}»: اللام لا تُنطق؛ فهي ال الشمسية.`)}
+ const w=pick(QAMAR);return MC('أختار الكلمة التي فيها «ال» القمرية:',w,shuf(SHAMS).slice(0,4),`«${w}»: اللام تُنطق؛ فهي ال القمرية.`)}
+
+/* التنوين */
+const TNB=['كتاب','قلم','بيت','باب','ولد','جار','صديق','علم','حقل','خبز','فرن','سيف','نهر','عام','يوم','مسجد','قمح','بستان'];
+const TNN=['تنوين الضم','تنوين الفتح','تنوين الكسر'];
+function tanQ(){const b=pick(TNB),k=rnd(0,3);
+ const f=[b+'ٌ',b+'ًا',b+'ٍ'];
+ if(k<3)return MC(`ما نوع التنوين في كلمة «${f[k]}»؟`,TNN[k],TNN.filter((_,j)=>j!==k),`التنوين نون ساكنة تُنطق ولا تُكتب. «${f[k]}» فيها ${TNN[k]}.`,W(f[k]));
+ return MC('أختار الكلمة المكتوبة بتنوين الفتح كتابةً صحيحة:',b+'ًا',[b+'ن',b+'نْ',b+'ًن'],`تنوين الفتح يُرسم فتحتين مع ألف بعده: «${b}ًا»، ولا نكتب النون.`)}
+
+/* المد والشدة */
+const MADD=[['ألف',['باب','نار','هاجر','سلام','كتاب','فلاح','قال','جار','ماء','صاح']],['واو',['نور','سور','رسول','فول','يقول','دود','عود','يزور']],['ياء',['تين','فيل','سعيد','جميل','كبير','قريب','دين','عيد','حنين']]];
+const SHAD=['فوّاز','مكّة','السكّر','الجدّ','المعلّم','تبسّم','أمّي','الحجّاج','شدّ','مدرّس'];
+const PLAIN=['باب','قلم','بيت','نور','ولد','حقل','جبل','سفينة','بلد','وطن','قمح','نهر'];
+function maddQ(){const k=rnd(0,2);
+ if(k<2){const g=pick(MADD),w=pick(g[1]);return MC(`بأيّ حرف مدّ جاءت كلمة «${w}»؟`,'مدّ بال'+g[0],MADD.filter(x=>x!==g).map(x=>'مدّ بال'+x[0]),`حروف المد: الألف والواو والياء. في «${w}» مدّ بال${g[0]}.`,W(w))}
+ const w=pick(SHAD);return MC('أختار الكلمة التي فيها شدّة:',w,shuf(PLAIN).slice(0,4),`الشدّة (ّ) تعني أن الحرف مكرر: الأول ساكن والثاني متحرك، كما في «${w}».`)}
+
+/* التاء المربوطة والمفتوحة والهاء */
+const TA_M=['مدينة','مكتبة','شجرة','نخلة','حصة','سيارة','مدرسة','حديقة','سنبلة','طاولة','غرفة','قصة','صورة','نورة','فاطمة'];
+const TA_F=['بنت','بيت','وقت','صوت','زيت','أخت','توت','نبات','بنات','كلمات','أصوات','سكوت'];
+const HA=['وجه','كتابه','بيته','أبوه','لونه','قلمه','بابه','فواكه','شبه','بلده'];
+const TAN={'ة':'تاء مربوطة','ت':'تاء مفتوحة','ه':'هاء'};
+function taQ(){const k=rnd(0,2);const L=[[TA_M,'ة'],[TA_F,'ت'],[HA,'ه']][k],w=pick(L[0]),st=w.slice(0,-1);
+ if(Math.random()<.5)return MC(`أكمل الكلمة بالحرف المناسب: «${st}ـ...»`,w,['ة','ت','ه'].filter(c=>c!==L[1]).map(c=>st+c),`الكلمة الصحيحة «${w}»، وآخرها ${TAN[L[1]]}.`,W(st+'…'));
+ return MC(`ما الحرف الأخير في كلمة «${w}»؟`,TAN[L[1]],Object.values(TAN).filter(x=>x!==TAN[L[1]]),L[1]==='ة'?'التاء المربوطة تُنطق تاءً عند الوصل وهاءً عند الوقف، وتُكتب (ة).':L[1]==='ت'?'التاء المفتوحة تُنطق تاءً دائمًا، وتُكتب (ت).':'الهاء تُنطق هاءً دائمًا، ولا تُنقط.',W(w))}
+
+/* الأساليب */
+const STY=[
+ ['إنّ الجدّ عطوف حنون.','توكيد'],['إنّ النظافة من الإيمان.','توكيد'],['إنّ الصديق الوفيّ كنز.','توكيد'],['إنّ مكة المكرمة مدينة مقدسة.','توكيد'],['إنّ القمح من محاصيل بلادي.','توكيد'],
+ ['اللهم احفظ وطني.','دعاء'],['بارك الله فيك يا بنيّتي.','دعاء'],['رحم الله الملك عبد العزيز.','دعاء'],['اللهم اغفر لجدي وجدتي.','دعاء'],['جزاك الله خيرًا.','دعاء'],
+ ['ماذا فعلت بلعبتي؟','استفهام'],['كيف عرفته يا طارق؟','استفهام'],['هل تشكو من شيء؟','استفهام'],['أين يقع المسجد الحرام؟','استفهام'],['متى يوم العلم؟','استفهام'],['لماذا صرخت يا عمار؟','استفهام'],
+ ['لا تلعب بالنار.','نهي'],['لا تنس كلمة التوحيد.','نهي'],['لا ترفع صوت التلفاز.','نهي'],['لا تقطع رحمك.','نهي'],['لا تتسرّع في الحكم.','نهي'],
+ ['يا فواز، أبلغ الدفاع المدني.','نداء'],['يا أطفال، قوموا واجتمعوا.','نداء'],['يا نورة، تعالي نزرع شجرة.','نداء'],['يا خالد، العب معي.','نداء']];
+const STYN=['توكيد','دعاء','استفهام','نهي','نداء'];
+const STYTOOL={توكيد:'إنّ',دعاء:'اللهم / الدعاء لله',استفهام:'أدوات الاستفهام مثل: ماذا، كيف، هل، أين، متى، لماذا',نهي:'لا + الفعل',نداء:'يا'};
+const QW=[['أين','تسكن؟ في الرياض.'],['متى','تذهب إلى المدرسة؟ في الصباح.'],['كيف','حالك؟ بخير والحمد لله.'],['ماذا','تأكل؟ آكل تمرًا.'],['من','زرع النخلة؟ زرعها جدي.'],['هل','زرت مكة؟ نعم.'],['لماذا','ندم عمار؟ لأنه تسرّع.'],['كم','نخلة في الحقل؟ عشر نخلات.']];
+function styQ(){const k=rnd(0,2);
+ if(k<2){const s=pick(STY);return MC('ما الأسلوب في الجملة الآتية؟',s[1],STYN.filter(x=>x!==s[1]),`أسلوب ${s[1]}، وأداته: ${STYTOOL[s[1]]}.`,ST(s[0]))}
+ const r=pick(QW);return MC('أختار أداة الاستفهام المناسبة:',r[0],QW.filter(x=>x!==r).map(x=>x[0]),`المناسب: «${r[0]} ${r[1]}».`,ST(`..... ${r[1]}`))}
+
+/* الفعل والاسم والمطابقة */
+const VERBS=[['كتب','الدرس'],['لعب','بالكرة'],['رسم','العلم'],['زرع','الشجرة'],['حفظ','القرآن'],['جلس','في المكتبة'],['شكر','الجار'],['سمع','النصيحة'],['غسل','الصحون'],['حمل','الحقيبة']];
+const SUBJ=[['الولد','البنت','الولدان','البنتان','الأولاد'],['التلميذ','التلميذة','التلميذان','التلميذتان','التلاميذ'],['الطفل','الطفلة','الطفلان','الطفلتان','الأطفال'],['الفلاح','الفلاحة','الفلاحان','الفلاحتان','الفلاحون']];
+const vf=v=>['ي'+v,'ت'+v,'ي'+v+'ان','ت'+v+'ان','ي'+v+'ون'];
+const NOUNS=['قلم','مدينة','فواز','نخلة','علم','باب','مكتبة','قمح','جار','مسجد','حقل','خبز'];
+const VB=['يكتب','يلعب','رسم','يزرع','قال','ذهب','يحصد','اتصل','شكر','هاجر','يقرأ','تسقي'];
+const SUBD=['مفرد مذكر','مفرد مؤنث','مثنى مذكر','مثنى مؤنث','جمع'];
+function verbQ(){const k=rnd(0,3);
+ if(k<=1){const[v,o]=pick(VERBS),S=pick(SUBJ),i=rnd(0,4),F=vf(v);return MC(`أختار الفعل المناسب: ${S[i]} ..... ${o}.`,F[i],F.filter((_,j)=>j!==i),`الفاعل «${S[i]}» ${SUBD[i]}؛ فالفعل المناسب «${F[i]}».`,ST(`${S[i]} ..... ${o}`))}
+ if(k===2){const w=pick(NOUNS);return MC('أختار الكلمة التي هي اسم:',w,shuf(VB).slice(0,3),`«${w}» اسم: يدل على إنسان أو حيوان أو نبات أو شيء أو مكان.`)}
+ const w=pick(VB);return MC('أختار الكلمة التي هي فعل:',w,shuf(NOUNS).slice(0,3),`«${w}» فعل: يدل على حدث في زمن.`)}
+
+/* التحليل والتركيب */
+const ANAL=[['🌴','نخلة'],['🌾','قمح'],['🍞','خبز'],['🚂','قطار'],['📚','كتب'],['🕌','مسجد'],['🏠','بيت'],['🌳','شجرة'],['🔥','نار'],['🚒','إطفاء'],['🌙','قمر'],['☀️','شمس'],['🐪','جمل'],['🌹','وردة'],['📞','هاتف'],['🚗','سيارة'],['🍎','تفاح'],['🐟','سمك'],['⚔️','سيف'],['🖊️','قلم']];
+function analQ(){const[e,w]=pick(ANAL),L=Array.from(w),k=rnd(0,2);
+ if(k===0)return OS(`أرتّب الحروف لأكوّن اسم هذه الصورة: ${e}`,L.map(c=>['',c]),`الكلمة «${w}»: ${L.join(' ـ ')}.`,EM(e));
+ if(k===1){const n=L.length;return MC(`كم حرفًا في كلمة «${w}»؟`,ar(n),[ar(n-1),ar(n+1),ar(n+2)],`«${w}» = ${L.join(' + ')}؛ فيها ${ar(n)} أحرف.`,EM(e))}
+ const first=Math.random()<.5,c=first?L[0]:L[L.length-1];return MC(`ما الحرف ${first?'الأول':'الأخير'} في كلمة «${w}»؟`,c,shuf('ابتثجحدرسشعفقلمنهوي'.split('').filter(x=>!L.includes(x))).slice(0,3),`«${w}»: ${L.join(' ـ ')}؛ الحرف ${first?'الأول':'الأخير'} «${c}».`,EM(e))}
+
+/* ترتيب الكلمات */
+const SENTS=['أحب علم بلادي وأعتز به','أنا أحب أسرتي','أحرص على صلة الرحم','مكة المكرمة مدينة مقدسة','القمح من محاصيل بلادي','الصديق يسامح صديقه','زرع الفلاح القمح في الحقل','اتصل فواز بالدفاع المدني','علم بلادي لونه أخضر','أطيع جدي وجدتي','النخلة شجرة مباركة','يصنع الخباز الخبز','زار فواز جده يوم الجمعة','الكعبة قبلة المسلمين','الجار الصغير أبلغ عن الحريق','سقط القطار من يد خالد','يحب المسلم وطنه','تنمو جذور القمح في التراب','يُصنع من السعف السلال','رقم الدفاع المدني سهل الحفظ','اعتذر عمار إلى صديقه','هاجر الرسول إلى المدينة','نزرع الشجر في أرضنا','أساعد جدتي في البيت'];
+function ordQ(){const s=pick(SENTS),w=s.split(' ');return OS(`أرتّب الكلمات لأكوّن جملة مفيدة تبدأ بكلمة «${w[0]}»:`,w.map(x=>['',x]),`الجملة: «${s}».`)}
+
+const GROUPS=[
+ {e:'👨‍👩‍👧',n:'الوحدة ١: أقاربي',u:'صلة الرحم · عذرًا يا جدي'},
+ {e:'🤝',n:'الوحدة ٢: أصدقائي وجيراني',u:'الصديقان · الجار الصغير'},
+ {e:'🇸🇦',n:'الوحدة ٣: وطني السعودية',u:'مدينتان مقدستان · علم بلادي'},
+ {e:'🌾',n:'الوحدة ٤: محاصيل من بلادي',u:'رحلة حبة قمح · من أنا؟'},
+ {e:'✏️',n:'الرسم والإملاء',u:'ال · التنوين · المد والشدة · التاء'},
+ {e:'📖',n:'الكلمة والجملة',u:'العدد · الأساليب · الفعل · الترتيب · المعجم'},
+ {e:'🏆',n:'تحدّي',u:'أسئلة من كل الدروس'}];
+
+const LEVELS=[
+/* ===== الوحدة ١ ===== */
+{id:'silah',g:0,tag:'الدرس ١',name:'صلة الرحم',sub:'من هم الأرحام؟ وكيف نصلهم؟',ex:'👪',qs:()=>[
+ MC('الرحم اسم لكل من تربطنا بهم:','صلة قرابة',['صلة جوار','صلة صداقة','صلة عمل'],'الرحم اسم لكل من تربطنا بهم صلة قربى.'),
+ MC('من الأرحام:','جميع ما ذُكر',['الأجداد','الأعمام','الوالدان'],'الأرحام: الوالدان والأجداد والأعمام والأخوال وغيرهم من الأقارب.'),
+ MC('الجدّ هو:','والد أبي ووالد أمي',['أخو أبي','أخو أمي','ابن عمي'],'الجد: والد أبيك ووالد أمك.',EM('👴')),
+ MC('العمّ هو:','أخو أبي',['أخو أمي','والد أبي','ابن أخي'],'العم أخو الأب، والخال أخو الأم.'),
+ MC('الخال هو:','أخو أمي',['أخو أبي','والد أمي','ابن خالتي'],'الخال أخو الأم.'),
+ TF('صلة الرحم تعني زيارة الأقارب والسؤال عنهم.',true,'صلة الرحم: زيارة الأقارب والسؤال عنهم وتفقّد أحوالهم ومساعدتهم.'),
+ TF('من صلة الرحم أن نشارك أقاربنا أفراحهم وأحزانهم.',true,'نشاركهم أفراحهم وأحزانهم، ونساعدهم عند الحاجة.'),
+ TF('صلة الرحم تكون بزيارة الأصدقاء فقط.',false,'صلة الرحم تكون مع الأقارب.'),
+ TF('أساعد أقاربي عند الحاجة.',true,'مساعدة الأقارب عند الحاجة من صلة الرحم.'),
+ MC('من صور صلة الرحم:','زيارة الجدة والسؤال عنها',['ترك زيارة الأقارب','الخصام مع ابن العم','نسيان الخالة'],'زيارة الأقارب والسؤال عنهم من صلة الرحم.'),
+ MC('أكمل: أنا أحب أسرتي، وأحرص على .....','صلة الرحم',['قطع الرحم','اللعب فقط','النوم'],'أنا أحب أسرتي وأحرص على صلة الرحم.'),
+ MC('أكمل: أتعلّم من أمي وأبي دروسًا .....','مفيدة',['ضارّة','قديمة','صعبة'],'أتعلّم من أمي وأبي دروسًا مفيدة.'),
+ MC('ابن عمي هو:','من أقاربي',['من جيراني','من زملائي فقط','لا أعرفه'],'ابن العم من الأرحام.'),
+ ...vocab('silah')()]},
+{id:'jaddi',g:0,tag:'الدرس ٢',name:'عذرًا يا جدي',sub:'فواز يعتذر إلى جده ويتعلّم طاعته',ex:'👴',qs:()=>[
+ MC('إلى أين صحب المعلم التلاميذ في حصة القراءة؟','إلى مكتبة المدرسة',['إلى الملعب','إلى المقصف','إلى الحديقة'],'صحب المعلم التلاميذ إلى مكتبة المدرسة للقراءة والاطلاع.',EM('📚')),
+ MC('كيف جلس فواز في المكتبة؟','حزينًا',['فرحًا','ضاحكًا','نائمًا'],'رأى المعلم فوازًا يجلس حزينًا.'),
+ MC('لماذا كان فواز حزينًا؟','لأنه نادم على ما فعله أمس',['لأنه مريض','لأنه نسي كتابه','لأنه جائع'],'قال فواز: إني نادم على ما فعلته أمس.'),
+ MC('ماذا طلب الجد من فواز؟','أن يخفض صوت التلفاز',['أن يذهب إلى السوق','أن ينام مبكرًا','أن يرسم صورة'],'طلب منه جده أن يخفض صوت التلفاز فلم يفعل.',EM('📺')),
+ MC('ما الخطأ الذي ارتكبه فواز في حق جده؟','لم يطع جده ولم يخفض صوت التلفاز',['نسي زيارته','أكل طعامه','كسر نظارته'],'لم يخفض صوت التلفاز كما طلب جده.'),
+ MC('بماذا نصح المعلم فوازًا؟','أن يعتذر إلى جده',['أن يبتعد عن جده','أن يرفع الصوت','أن ينسى الأمر'],'قال المعلم: عليك أن تعتذر إلى جدك، وتطلب السماح منه.'),
+ MC('كيف وصف المعلم الجد؟','عطوف حنون',['قاسٍ غاضب','كسول','بخيل'],'قال المعلم: إن الجد عطوف حنون.'),
+ MC('ماذا تعلّمت من الدرس؟','طاعة الأجداد',['ترك الأجداد','رفع الصوت','الخصام'],'الدرس يعلّمنا طاعة الأجداد والاعتذار عند الخطأ.'),
+ TF('سيسامح الجدُّ فوازًا إن شاء الله.',true,'قال المعلم: إن الجد عطوف حنون وسيسامحك إن شاء الله.'),
+ TF('فرح فواز بما فعله مع جده.',false,'بل كان نادمًا حزينًا.'),
+ TF('قال فواز: ليت جدي يسامحني.',true,'تمنّى فواز أن يسامحه جده.'),
+ MC('«عليك أن تعتذر إلى جدك» أي:','تطلب السماح منه',['تبتعد عنه','تزوره فقط','تغضب منه'],'الاعتذار: طلب السماح.'),
+ OS('أرتّب أحداث القصة:',[['📚','صحب المعلم التلاميذ إلى المكتبة'],['😔','رأى المعلم فوازًا حزينًا'],['🗣️','حكى فواز ما فعله مع جده'],['🤲','نصحه المعلم بالاعتذار']],'هذا ترتيب الأحداث في القصة.'),
+ ...vocab('jaddi')()]},
+/* ===== الوحدة ٢ ===== */
+{id:'sadiqan',g:1,tag:'الدرس ١',name:'الصديقان',sub:'عمار وخالد: الاعتذار والتسامح',ex:'🚂',qs:()=>[
+ MC('لماذا دعا عمار صديقه خالدًا؟','ليلعب معه بقطاره الجديد',['ليذاكرا معًا','ليزورا الجد','ليذهبا إلى السوق'],'دعا عمار صديقه خالدًا ليلعب معه بقطاره الجديد.',EM('🚂')),
+ MC('ماذا طلب عمار من خالد؟','أن يمسك القطار حتى ينتهي من تركيب القضبان',['أن يكسر القطار','أن يذهب إلى بيته','أن يرسم القطار'],'طلب منه أن يمسكه حتى ينتهي من تركيب القضبان.'),
+ MC('ماذا حدث للقطار؟','سقط من يد خالد فتكسّر',['ضاع في الحديقة','أخذه أخوه','تلوّن بالأحمر'],'سقط من يده فتكسّر وتفكّكت أجزاؤه.'),
+ MC('ماذا فعل عمار عندما تكسّر القطار؟','غضب وصرخ',['ضحك','نام','سكت وابتسم'],'غضب عمار وصرخ: ماذا فعلت بلعبتي؟'),
+ MC('بماذا ردّ خالد؟','سقطت من يدي من غير قصد، وأرجو أن تسامحني',['أنت السبب','لا أبالي','سأكسر غيرها'],'ردّ خالد معتذرًا: سقطت من يدي من غير قصد.'),
+ MC('لماذا سألت الأم عمارًا عن سبب صراخه؟','لتفهم ما حدث',['لتعاقبه','لتلعب معه','لتشتري قطارًا'],'سألت الأم لتفهم سبب صراخه.'),
+ MC('ماذا فعل عمار في النهاية؟','ندم على تسرّعه واعتذر إلى خالد',['طرد خالدًا','بكى طويلًا','باع القطار'],'ندم عمار على تسرعه واعتذر، وراحا يلعبان معًا.'),
+ MC('ما القيمة التي تعلّمناها من الدرس؟','التسامح والاعتذار',['الغضب','الأنانية','التسرّع'],'الصديق يعتذر عند الخطأ ويسامح صديقه.'),
+ TF('كسر خالد القطار عمدًا.',false,'سقط من يده من غير قصد.'),
+ TF('عاد الصديقان يلعبان معًا.',true,'راحا يلعبان معًا بعد الاعتذار.'),
+ TF('التسرّع في الغضب صفة حسنة.',false,'ندم عمار على تسرعه؛ فالتسرع صفة غير حسنة.'),
+ OS('أرتّب أحداث القصة:',[['📩','دعا عمار خالدًا ليلعبا'],['💥','سقط القطار فتكسّر'],['😠','غضب عمار وصرخ'],['🤝','اعتذر عمار ولعبا معًا']],'هذا ترتيب الأحداث في القصة.'),
+ ...vocab('sadiqan')()]},
+{id:'jar',g:1,tag:'الدرس ٢',name:'الجار الصغير',sub:'فواز يبلّغ الدفاع المدني عن الحريق',ex:'🚒',qs:()=>[
+ MC('ماذا شاهد فواز؟','دخانًا كثيفًا يتصاعد من منزل الجار',['مطرًا غزيرًا','قطة صغيرة','سيارة جديدة'],'شاهد فواز دخانًا كثيفًا يتصاعد من منزل جارهم.',EM('🏠💨')),
+ MC('ماذا فعل فواز عندما شاهد الدخان؟','أسرع مذعورًا ليخبر أمه',['اقترب من النار','ذهب ليلعب','نام'],'أسرع فواز مذعورًا ليخبر أمه.'),
+ MC('بماذا أمرت الأم فوازًا؟','أن يبلّغ الدفاع المدني',['أن يطفئ النار بنفسه','أن يختبئ','أن يتصل بصديقه'],'قالت الأم: هيا يا فواز، أبلغ الدفاع المدني.'),
+ MC('ما رقم الدفاع المدني؟',ar(998),[ar(997),ar(999),ar(911)],'رقم الدفاع المدني ٩٩٨.',EM('📞')),
+ MC('ماذا وصف فواز في اتصاله؟','موقع المنزل',['لون السيارة','اسم مدرسته','طعامه المفضل'],'أبلغ عن الحريق ووصف موقع المنزل.'),
+ MC('ماذا شاهد صاحب المنزل عند عودته؟','سيارات الإطفاء تحيط بالمنزل',['أصدقاءه يلعبون','المنزل مغلقًا','حديقة جديدة'],'شاهدوا سيارات الإطفاء تحيط بالمنزل.',EM('🚒')),
+ MC('ماذا قال رجل الإطفاء عندما شكره الجار؟','هذا واجبنا، والشكر لجارك الصغير',['لا تشكرني','أعطني مالًا','أنت المخطئ'],'قال: هذا واجبنا، وإن كان هناك من يستحق الشكر فهو جارك الصغير.'),
+ MC('بماذا دعا الجار لفواز؟','أن يبارك الله فيه',['أن ينجح فقط','أن يسافر','أن يلعب'],'شكره الجار ودعا الله أن يبارك فيه.'),
+ TF('أحسن فواز التصرّف عندما رأى الحريق.',true,'أخبر أمه وأبلغ الدفاع المدني؛ فأحسن التصرّف.'),
+ TF('يجب أن يقترب الطفل من النار ليطفئها.',false,'لا نقترب من النار؛ بل نبلّغ الدفاع المدني.'),
+ TF('من حق الجار على جاره أن يساعده.',true,'نساعد الجار ونحافظ على بيته.'),
+ OS('أرتّب أحداث القصة:',[['💨','شاهد فواز الدخان'],['👩','أخبر أمه'],['📞','اتصل بالدفاع المدني'],['🚒','أحاطت سيارات الإطفاء بالمنزل'],['🙏','شكر الجار فوازًا']],'هذا ترتيب الأحداث في القصة.'),
+ ...vocab('jar')()]},
+/* ===== الوحدة ٣ ===== */
+{id:'mudun',g:2,tag:'الدرس ١',name:'مدينتان مقدستان',sub:'مكة المكرمة والمدينة المنورة',ex:'🕋',qs:()=>[
+ MC('ما المدينتان المقدستان في وطني؟','مكة المكرمة والمدينة المنورة',['الرياض وجدة','الدمام وأبها','تبوك والطائف'],'في وطني مدينتان مقدستان: مكة المكرمة والمدينة المنورة.'),
+ MC('أين وُلد الرسول ﷺ؟','في مكة المكرمة',['في المدينة المنورة','في الرياض','في الطائف'],'وُلد الرسول ﷺ في مكة، ومنها بدأت الدعوة إلى الإسلام.'),
+ MC('ما قبلة المسلمين في صلاتهم؟','الكعبة المشرفة',['المسجد النبوي','جبل عرفات','منى'],'الكعبة المشرفة قبلة المسلمين في صلاتهم.',EM('🕋')),
+ MC('من المشاعر المقدسة:','عرفات ومنى ومزدلفة',['جدة والطائف','أبها والباحة','الرياض والقصيم'],'المشاعر المقدسة: عرفات ومنى ومزدلفة.'),
+ MC('لماذا يفد الحجاج إلى المشاعر المقدسة كل عام؟','لأداء مناسك الحج',['للتجارة','للعب','للدراسة'],'يفد الحجاج إليها كل عام لأداء مناسك الحج.'),
+ MC('من أسماء المدينة المنورة:','طيبة الطيبة',['البلد الأمين','أم القرى','العاصمة'],'المدينة المنورة: طيبة الطيبة، دار الإسلام الأولى.'),
+ MC('من أسماء مكة المكرمة:','البلد الأمين',['طيبة','دار الهجرة','يثرب'],'مكة البلد الأمين.'),
+ MC('إلى أين هاجر الرسول ﷺ؟','إلى المدينة المنورة',['إلى الرياض','إلى جدة','إلى الطائف'],'هاجر الرسول ﷺ إلى المدينة وبنى مسجده الشريف على أرضها.'),
+ MC('في أيّ مدينة يقع المسجد الحرام؟','مكة المكرمة',['المدينة المنورة','الرياض','الدمام'],'في مكة المسجد الحرام والكعبة المشرفة.'),
+ MC('بمَ انتشر الإسلام؟','بالعدل والإحسان وحسن المعاملة',['بالقوة','بالمال','بالغضب'],'انتشر الإسلام بالعدل والإحسان وحسن المعاملة.'),
+ TF('توفي الرسول ﷺ في المدينة المنورة ودُفن في حجرته.',true,'في المدينة توفي الرسول ﷺ ودُفن في حجرته.'),
+ TF('بدأت الدعوة إلى الإسلام من المدينة المنورة.',false,'بدأت الدعوة من مكة المكرمة.'),
+ TF('المدينة المنورة دار الإسلام الأولى.',true,'المدينة المنورة دار الإسلام الأولى.'),
+ ...vocab('mudun')()]},
+{id:'alam',g:2,tag:'الدرس ٢',name:'علم بلادي',sub:'لون العلم ورموزه ويوم العلم',ex:'🇸🇦',qs:()=>[
+ MC('لماذا كان فواز يرسم العلم؟','ليشارك في معرض اليوم الوطني',['ليهديه لصديقه','ليعلّقه في غرفته','ليلعب به'],'كان يرسم العلم ليشارك في معرض اليوم الوطني في مدرسته.'),
+ MC('ما لون علم المملكة العربية السعودية؟','أخضر',['أصفر','أحمر','أزرق'],'قال فواز: علم بلادي لونه أخضر.',EM('🇸🇦')),
+ MC('ما المكتوب على علم بلادي؟','كلمة التوحيد: لا إله إلا الله محمد رسول الله',['اسم المملكة','تاريخ اليوم الوطني','اسم الملك'],'مكتوب فيه كلمة التوحيد.'),
+ MC('على ماذا يدل السيف في العلم؟','العدل والقوة',['اللعب','الحرب فقط','الزراعة'],'السيف يدل على العدل والقوة.',EM('⚔️')),
+ MC('بماذا اقترح طارق أن يلوّن فواز العلم؟','بالأصفر',['بالأخضر','بالأزرق','بالأحمر'],'قال طارق: لمَ لا تلوّن العلم بالأصفر؟'),
+ MC('ماذا أحضر فواز ليختبر طارقًا؟','صورًا لأعلام دول الخليج العربي',['كتابًا','قلمًا أصفر','خريطة'],'أحضر صورًا لأعلام دول الخليج، فأشار طارق إلى علم المملكة.'),
+ MC('متى يوم العلم؟',`${ar(11)} مارس`,[`${ar(23)} سبتمبر`,`${ar(22)} فبراير`,`${ar(1)} يناير`],'يوم العلم ١١ مارس، اليوم الذي أقرّ فيه الملك عبد العزيز رحمه الله العلم بصورته الحالية.'),
+ MC('من أقرّ العلم بصورته الحالية؟','الملك عبد العزيز رحمه الله',['فواز','طارق','المعلم'],'أقرّ الملك عبد العزيز رحمه الله العلم بصورته الحالية.'),
+ TF('يمكن أن نغيّر لون علم بلادي.',false,'قال فواز: لا يمكن أن أغيّر لون العلم.'),
+ TF('أحب علم بلادي وأعتزّ به.',true,'نحب علم بلادنا ونعتز به.'),
+ TF('أشار طارق بسرعة إلى علم المملكة.',true,'تبسّم طارق وأشار بسرعة إلى علم المملكة.'),
+ OS('أرتّب أحداث القصة:',[['🖍️','رسم فواز العلم'],['❓','سأل طارق: لمَ لا تلوّنه بالأصفر؟'],['🖼️','أحضر فواز صور أعلام الخليج'],['👉','أشار طارق إلى علم المملكة']],'هذا ترتيب الأحداث في القصة.'),
+ ...vocab('alam')()]},
+/* ===== الوحدة ٤ ===== */
+{id:'qamh',g:3,tag:'الدرس ١',name:'رحلة حبة قمح',sub:'من البذرة إلى الخبز',ex:'🌾',qs:()=>[
+ MC('كيف وصفت حبة القمح نفسها؟','صفراء ناعمة الملمس',['خضراء خشنة','حمراء كبيرة','سوداء قاسية'],'أنا حبة قمح صفراء ناعمة الملمس.',EM('🌾')),
+ MC('ماذا يفعل الفلاح بحبة القمح أولًا؟','يبذرها في الأرض ويغطيها بالتراب',['يطحنها','يخبزها','يبيعها'],'يبذرني الفلاح في الأرض ويغطيني بالتراب.'),
+ MC('ماذا ينمو أولًا عندما يسقي الفلاح الحبة؟','الجذور',['السنابل','الأوراق','الثمار'],'يسقيني بالماء فتنمو جذوري، ثم تنمو ساقي.'),
+ MC('لماذا تبقى السنابل تحت أشعة الشمس؟','لتجفّ وتصبح صفراء ذهبية',['لتصبح خضراء','لتكبر الجذور','لتنام'],'تبقى السنابل تحت أشعة الشمس لتجف وتصبح صفراء ذهبية.',EM('☀️')),
+ MC('إلى أين تُحمل حبات القمح بعد الحصاد؟','إلى المطحنة',['إلى المدرسة','إلى البحر','إلى الحديقة'],'يحملون حباتها إلى المطحنة فتُطحن لتصبح دقيقًا.'),
+ MC('ماذا يصبح القمح بعد الطحن؟','دقيقًا',['خبزًا','سنابل','بذورًا'],'تُطحن الحبات لتصبح دقيقًا.'),
+ MC('من يصنع العجين من الدقيق؟','الخباز',['الفلاح','الطبيب','المعلم'],'يأخذها الخباز ليصنع منها العجين.',EM('👨‍🍳')),
+ MC('ماذا يصير العجين في الفرن؟','خبزًا أو كعكًا',['قمحًا','ترابًا','سنابل'],'يدخلها الفرن لتصير خبزًا أو كعكًا.',EM('🍞')),
+ TF('القمح من محاصيل بلادي.',true,'القمح من محاصيل بلادي، ومحاصيل بلادي كثيرة ومتنوعة.'),
+ TF('أوراق نبات القمح زرقاء.',false,'تتفرع أوراقي الخضراء وتكبر.'),
+ TF('الفلاحون يحصدون السنابل.',true,'يأتي الفلاحون ويحصدون سنابلي.'),
+ OS('أرتّب رحلة حبة القمح:',[['🌱','يبذر الفلاح الحبة'],['🌾','تنمو السنابل وتجف'],['✂️','يحصد الفلاحون السنابل'],['⚙️','تُطحن في المطحنة'],['🍞','يصنع الخباز الخبز']],'من البذرة إلى الخبز.'),
+ OS('أرتّب نموّ نبتة القمح:',[['🫘','تنمو الجذور'],['🌱','تنمو الساق إلى سطح الأرض'],['🍃','تتفرع الأوراق الخضراء'],['🌾','تمتلئ الحقول بالسنابل']],'الجذور أولًا ثم الساق ثم الأوراق ثم السنابل.'),
+ ...vocab('qamh')()]},
+{id:'nakhla',g:3,tag:'الدرس ٢',name:'من أنا؟ (النخلة)',sub:'أجزاء النخلة وفوائدها · نشيد هيا نزرع',ex:'🌴',qs:()=>[
+ MC('من أنا؟ رأسي يعلوه تاج من السعف الأخضر، وجذعي سميك.','النخلة',['شجرة الزيتون','نبتة القمح','الوردة'],'هذه النخلة: تاجها السعف الأخضر وجذعها سميك.',EM('🌴')),
+ MC('ماذا يعلو رأس النخلة؟','تاج من السعف الأخضر',['أزهار حمراء','سنابل صفراء','أوراق صغيرة'],'رأسي يعلوه تاج من السعف الأخضر.'),
+ MC('ما الذي يشدّ النخلة إلى الأرض؟','جذور ممتدة قوية',['السعف','الثمار','الجذع'],'تشدني إلى الأرض جذور ممتدة قوية.'),
+ MC('فيمَ استخدم الإنسان قديمًا جذع النخلة؟','في البناء وصناعة القوارب',['في صناعة الخبز','في الكتابة','في الطبخ'],'استخدم الإنسان جذعي في البناء وصناعة القوارب.'),
+ MC('فيمَ استُخدم سعف النخلة؟','في صناعة السلال',['في صناعة القوارب','في البناء','في الطحن'],'استخدم الإنسان سعفي في صناعة السلال.',EM('🧺')),
+ MC('تتكوّن النخلة من:','الجذع والسعف والثمار',['الساق والسنابل','الأزهار فقط','الجذور فقط'],'تتكون النخلة من الجذع والسعف والثمار.'),
+ MC('ما ثمار النخلة؟','التمر',['التفاح','الزيتون','القمح'],'ثمار النخلة التمر.',EM('🌴')),
+ MC('في أسبوع الشجرة تحدّثت نورة عن شجرة:','الزيتون',['التفاح','البرتقال','الموز'],'تحدّثت نورة عن شجرة الزيتون.',EM('🫒')),
+ MC('في نشيد «هيا نزرع»: ماذا قالت سلمى للأطفال؟','قوموا واجتمعوا في الحال',['ناموا مبكرًا','اذهبوا إلى البيت','العبوا بالكرة'],'صاحت سلمى: يا أطفال، قوموا واجتمعوا في الحال.'),
+ MC('أكمل من النشيد: هيا نحفر حفرة، ولنزرع في أرضي .....','شجرة',['وردة','قمحًا','نخلًا'],'قالت: هيا نحفر حفرة ولنزرع في أرضي شجرة.'),
+ TF('جذع النخلة رقيق ضعيف.',false,'جذع النخلة سميك.'),
+ TF('النخلة من محاصيل بلادي.',true,'النخلة من محاصيل بلادي المهمة.'),
+ OS('أرتّب أجزاء النخلة من الأسفل إلى الأعلى:',[['🟫','الجذور'],['🪵','الجذع'],['🌿','السعف']],'الجذور في الأرض، ثم الجذع، وفي الأعلى تاج السعف.'),
+ ...vocab('nakhla')()]},
+/* ===== الرسم والإملاء ===== */
+{id:'lam',g:4,name:'ال الشمسية وال القمرية',sub:'متى تُنطق اللام ومتى لا تُنطق؟',ex:'☀️',qs:()=>REP(14,lamQ)},
+{id:'tanwin',g:4,name:'التنوين',sub:'تنوين الضم والفتح والكسر ورسمه',ex:'🔡',qs:()=>REP(14,tanQ)},
+{id:'madd',g:4,name:'المد والشدة',sub:'المد بالألف والواو والياء، والحرف المشدّد',ex:'〰️',qs:()=>REP(14,maddQ)},
+{id:'taa',g:4,name:'التاء المربوطة والمفتوحة والهاء',sub:'ة · ت · ه في آخر الكلمة',ex:'ة',qs:()=>REP(14,taQ)},
+/* ===== الكلمة والجملة ===== */
+{id:'number',g:5,name:'المفرد والمثنى والجمع',sub:'واحد، اثنان، أكثر من اثنين',ex:'👤',qs:()=>REP(14,numQ)},
+{id:'styles',g:5,name:'الأساليب',sub:'التوكيد والدعاء والاستفهام والنهي والنداء',ex:'💬',qs:()=>REP(14,styQ)},
+{id:'verb',g:5,name:'الاسم والفعل والمطابقة',sub:'أختار الفعل المناسب للفاعل',ex:'🏃',qs:()=>REP(14,verbQ)},
+{id:'anal',g:5,name:'التحليل والتركيب',sub:'أحلّل الكلمة إلى حروف وأركّبها',ex:'🔤',qs:()=>REP(14,analQ)},
+{id:'order',g:5,name:'ترتيب الكلمات',sub:'أكوّن جملة مفيدة',ex:'🧩',qs:()=>REP(14,ordQ)},
+{id:'dict',g:5,name:'معجمي: الترادف والتضاد',sub:'معاني الكلمات وأضدادها من دروس الفصل',ex:'📒',qs:()=>REP(3,vocabAll).flat()},
+{id:'mix',g:6,name:'تحدّي: كل الدروس',sub:'أسئلة من كل الوحدات والمهارات',ex:'🏆',qs:null}
+];
+
+/* ---------- storage ---------- */
+const KEY='abtal-arabic-v1';
+let store={total:0,best:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(freqs,dur){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;freqs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);t+=dur*.8})}catch(e){}}
+
+/* ---------- speech (neural MP3s with browser TTS fallback) ---------- */
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const HAS_NEURAL=!!(window.AUDIO_MANIFEST&&window.AUDIO_MANIFEST.size);
+let auto=true;try{auto=localStorage.getItem('abtal-arabic-auto')!=='0'}catch(e){}
+let voice=null;
+function pickVoice(){
+  if(!TTS)return;
+  const vs=speechSynthesis.getVoices();
+  const arVs=vs.filter(v=>/^ar/i.test(v.lang));
+  const score=v=>(/^ar([-_]SA)?$/i.test(v.lang)?4:0)+(/natural|online|google|enhanced|premium|zariyah|hamed|majed|laila/i.test(v.name)?3:0);
+  arVs.sort((a,b)=>score(b)-score(a));
+  voice=arVs[0]||null;
+}
+if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
+const AR_DIG='٠١٢٣٤٥٦٧٨٩';
+const toLatinDigits=s=>s.replace(/[٠-٩]/g,d=>String(AR_DIG.indexOf(d)));
+const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h==null?'':h);d.querySelectorAll('.pupa,svg').forEach(x=>x.remove());return toLatinDigits(d.textContent).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu,' ').replace(/\s+/g,' ').trim()};
+function hashText(s){
+  let h1=0x811c9dc5,h2=0x01000193;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,0x01000193)>>>0;h2=Math.imul(h2^(c+i),0x85ebca6b)>>>0}
+  return h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+}
+const player=new Audio();
+player.preload='auto';
+let speakTimer=null,playSeq=0;
+function stopSpeak(){
+  playSeq++;
+  clearTimeout(speakTimer);speakTimer=null;
+  try{player.pause();player.currentTime=0}catch(e){}
+  if(TTS)try{speechSynthesis.cancel()}catch(e){}
+}
+function playBrowserTTS(text,seq,done){
+  if(!TTS||!text||seq!==playSeq){done();return}
+  if(!voice)pickVoice();
+  try{
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=voice?voice.lang:'ar-SA';
+    if(voice)u.voice=voice;
+    u.rate=.88;u.pitch=1.02;
+    u.onend=u.onerror=()=>{if(seq===playSeq)done()};
+    speechSynthesis.speak(u);
+  }catch(e){done()}
+}
+function speakParts(parts){
+  const list=(Array.isArray(parts)?parts:[parts]).map(plain).filter(Boolean);
+  if(!list.length)return;
+  stopSpeak();
+  const seq=playSeq;
+  let idx=0;
+  function nextClip(){
+    if(seq!==playSeq||idx>=list.length)return;
+    const t=list[idx++],h=hashText(t);
+    const after=()=>{if(seq===playSeq)speakTimer=setTimeout(nextClip,50)};
+    if(HAS_NEURAL&&window.AUDIO_MANIFEST.has(h)){
+      player.onended=after;
+      player.onerror=()=>playBrowserTTS(t,seq,after);
+      player.src='./audio/'+h+'.mp3';
+      const pr=player.play();
+      if(pr&&pr.catch)pr.catch(()=>{if(seq===playSeq)playBrowserTTS(t,seq,after)});
+    }else{
+      playBrowserTTS(t,seq,after);
+    }
+  }
+  nextClip();
+}
+function questionParts(p){
+  const prompt=[plain(p.q),plain(p.show)].filter(Boolean).join('. ').replace(/([:؟.،])\s*\./g,'$1').replace(/\.\s*\./g,'.');
+  const out=[prompt];
+  if(p.t==='or'){out.push('رتّب هذه البطاقات:');p.bank.forEach(i=>out.push(plain(p.items[i][1])))}
+  else{out.push('الخيارات:');p.choices.forEach(c=>out.push(plain(c)))}
+  return out;
+}
+function updateAuto(){const b=$('autoBtn');b.classList.toggle('on',auto);b.setAttribute('aria-pressed',auto);b.textContent=auto?'🔊 قراءة تلقائية':'🔇 قراءة تلقائية'}
+$('autoBtn').addEventListener('click',()=>{auto=!auto;try{localStorage.setItem('abtal-arabic-auto',auto?'1':'0')}catch(e){}updateAuto();if(auto&&S&&S.p&&!S.done)speakParts(questionParts(S.p));else stopSpeak()});
+$('readBtn').addEventListener('click',()=>{if(!S||!S.p)return;if(!HAS_NEURAL&&!TTS){const n=$('voiceNote');n.innerHTML='القراءة الصوتية لا تعمل داخل هذه الصفحة. افتح التطبيق في متصفح كروم أو سفاري من الرابط:<br><b dir="ltr">mafia3001.github.io/abtal/arabic/</b>';n.hidden=false;return}if(!HAS_NEURAL){pickVoice();$('voiceNote').hidden=!!voice||!speechSynthesis.getVoices().length}else{$('voiceNote').hidden=true}speakParts(questionParts(S.p))});
+if(!HAS_NEURAL&&!TTS){$('autoBtn').hidden=true}
+updateAuto();
+
+/* ---------- round length (10 / 15 / 20) ---------- */
+const LENS=[10,15,20];
+let LEN=10;try{const v=+localStorage.getItem('abtal-arabic-len');if(LENS.includes(v))LEN=v}catch(e){}
+function paintLen(){document.querySelectorAll('#lenPick button').forEach(b=>{const on=+b.dataset.n===LEN;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+$('lenPick').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;LEN=+b.dataset.n;try{localStorage.setItem('abtal-arabic-len',LEN)}catch(_){}paintLen()});
+paintLen();
+store.bestOf=store.bestOf||{};
+function saveBest(id,c,N){const b=store.best[id],o=store.bestOf[id]||10;if(b==null||c/N>b/o||(c/N===b/o&&N>o)){store.best[id]=c;store.bestOf[id]=N}save()}
+const bestTxt=id=>{const b=store.best[id];return b==null?'':ar(b)+' من '+ar(store.bestOf[id]||10)};
+
+/* ---------- home ---------- */
+let S=null;
+function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+function renderHome(){
+  $('totalPts').textContent=ar(store.total);
+  let openG=0;try{const v=localStorage.getItem('abtal-arabic-open');if(v!=null)openG=+v}catch(e){}
+  $('levels').innerHTML=GROUPS.map((g,gi)=>{const ls=LEVELS.filter(l=>l.g===gi);
+    return `<details class="chap" data-g="${gi}" ${gi===openG?'open':''}><summary><span class="ico em">${g.e}</span><span class="tt"><h2>${g.n}</h2><small>${g.u} — ${ar(ls.length)} ${ls.length>2&&ls.length<11?'دروس':'درس'}</small></span></summary><div class="levels">`+ls.map(l=>{
+      const b=store.best[l.id];
+      return `<button class="lvl" type="button" data-id="${l.id}"><h3>${l.name}${l.tag?`<span class="tag">${l.tag}</span>`:''}</h3><span class="ex em">${l.ex}</span><small>${l.sub}${b!=null?` · <span class="best">أفضل نتيجة: ${bestTxt(l.id)}</span>`:''}</small></button>`}).join('')+'</div></details>'}).join('');
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b){const lv=LEVELS.find(l=>l.id===b.dataset.id);try{localStorage.setItem('abtal-arabic-open',lv.g)}catch(_){}start(lv)}});
+
+/* ---------- round ---------- */
+function poolOf(lv){
+  if(lv.id==='mix')return LEVELS.filter(l=>l.qs).flatMap(l=>shuf(l.qs()).slice(0,3));
+  return lv.qs();
+}
+function start(lv){
+  const seen=new Set(),pool=[];
+  const add=arr=>shuf(arr).forEach(p=>{const k=`${p.q}|${p.ans||''}|${p.show||''}`;if(!seen.has(k)){seen.add(k);pool.push(p)}});
+  add(poolOf(lv));
+  for(let t=0;t<12&&pool.length<LEN;t++)add(poolOf(lv));
+  const N=Math.min(LEN,pool.length);
+  S={lv,qs:shuf(pool.slice(0,Math.max(N,pool.length))).slice(0,N),N,i:0,pts:0,correct:0,streak:0,done:false};
+  show('play');next();
+}
+function prep(p){
+  if(p.t==='tf'){p.choices=['صحيحة ✅','خاطئة ❌'];p.ci=p.a?0:1}
+  else if(p.t==='mc'){const w=shuf([...new Set(p.wrong.filter(x=>x!==p.ans))]).slice(0,3);const all=shuf([p.ans,...w]);p.choices=all;p.ci=all.indexOf(p.ans)}
+  else{p.bank=shuf(p.items.map((_,i)=>i));if(p.bank.every((x,i)=>x===i)&&p.items.length>1)p.bank.reverse();p.sel=[]}
+}
+function next(){
+  if(S.i>=S.N)return finish();
+  const p=S.qs[S.i];prep(p);S.p=p;S.done=false;
+  $('progFill').style.width=(S.i/S.N*100)+'%';
+  $('progTxt').textContent='السؤال '+ar(S.i+1)+' من '+ar(S.N);
+  $('roundPts').textContent=ar(S.pts);
+  $('taskTitle').innerHTML=p.q;
+  $('promptBox').innerHTML=p.show||'';$('promptBox').hidden=!p.show;
+  $('fb').hidden=true;$('explainBox').hidden=true;$('nextArea').hidden=true;
+  $('checkArea').hidden=p.t!=='or';
+  drawAnswer();
+  if(auto)speakParts(questionParts(p));
+}
+const itemHTML=it=>`<span class="em">${it[0]}</span><span>${it[1]}</span>`;
+function drawAnswer(marks){
+  const p=S.p,box=$('answerBox');
+  if(p.t==='or'){
+    const slots=p.items.map((_,k)=>{const idx=p.sel[k];const m=marks?(p.sel[k]===k?'ok':'no'):'';
+      return idx==null?`<div class="slot"><span class="n num">${ar(k+1)}</span></div>`:`<button type="button" class="slot filled ${m}" data-s="${k}" ${S.done?'disabled':''}><span class="n num">${ar(k+1)}</span>${itemHTML(p.items[idx])}</button>`}).join('');
+    const bank=p.bank.map(i=>`<button type="button" class="chip" data-b="${i}" ${p.sel.includes(i)||S.done?'disabled':''}>${itemHTML(p.items[i])}</button>`).join('');
+    box.innerHTML=`<div class="slots" id="slots">${slots}</div><div class="bank">${bank}</div>`;
+    $('checkBtn').disabled=p.sel.length<p.items.length||S.done;
+  }else{
+    const two=p.choices.every(c=>c.replace(/<[^>]*>/g,'').length<=14);
+    box.innerHTML=`<div class="choices ${two?'two':''}">${p.choices.map((c,i)=>`<button type="button" class="choice ${marks?(i===p.ci?'ok':(i===marks.pick?'no':'')):''}" data-ch="${i}" ${S.done?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }
+}
+$('answerBox').addEventListener('click',e=>{
+  if(!S||S.done)return;const p=S.p;
+  const c=e.target.closest('.choice');if(c){answerChoice(+c.dataset.ch);return}
+  const b=e.target.closest('.chip');if(b){p.sel.push(+b.dataset.b);drawAnswer();return}
+  const s=e.target.closest('.slot[data-s]');if(s){p.sel.splice(+s.dataset.s,1);drawAnswer()}
+});
+function answerChoice(i){
+  const p=S.p;S.done=true;drawAnswer({pick:i});
+  finish1(i===p.ci,p.choices[p.ci]);
+}
+$('checkBtn').addEventListener('click',()=>{
+  if(!S||S.done)return;const p=S.p;if(p.sel.length<p.items.length)return;
+  S.done=true;drawAnswer(true);
+  finish1(p.sel.every((x,k)=>x===k),null);
+});
+
+/* ---------- scoring ---------- */
+function finish1(right,ansText){
+  const p=S.p,card=$('taskCard');card.classList.remove('pop','shake');void card.offsetWidth;
+  $('checkArea').hidden=true;
+  if(right){
+    let gain=10,msg=pick(['أحسنت! إجابة صحيحة.','ممتاز! أنت بطل لغتي.','رائع! استمر.','صحيح! عمل جميل.']);
+    S.streak++;S.correct++;
+    if(S.streak%3===0){gain+=5;msg+=` · ${ar(S.streak)} إجابات متتالية: +٥ مكافأة`}
+    S.pts+=gain;store.total+=gain;save();$('roundPts').textContent=ar(S.pts);
+    const f=$('fb');f.className='fb good';f.innerHTML=`${msg} <b class="num">+${ar(gain)}</b><small>${p.why||''}</small>`;f.hidden=false;
+    card.classList.add('pop');tone([660,880],.12);
+    $('nextArea').hidden=false;
+    if(auto)speakTimer=setTimeout(()=>speakParts(['إجابة صحيحة.',p.why]),250);
+  }else{
+    S.streak=0;
+    const f=$('fb');f.className='fb bad';f.innerHTML=ansText?`الإجابة الصحيحة هي: <b>${ansText}</b>`:'الترتيب الصحيح موضّح في الشرح.';f.hidden=false;
+    card.classList.add('shake');tone([300,220],.16);
+    openExplain();
+    if(auto)speakTimer=setTimeout(()=>speakParts(ansText?['الإجابة الصحيحة هي:',ansText,p.why]:['الترتيب الصحيح:',...p.items.map(it=>it[1]),p.why]),250);
+  }
+  S.i++;
+}
+function openExplain(){
+  const p=S.p;let vis='';
+  if(p.t==='or')vis=`<div class="seqrow">${p.items.map((it,k)=>`<div class="it">${itemHTML(it)}</div>${k<p.items.length-1?'<span class="arr">←</span>':''}`).join('')}</div>`;
+  else if(p.show&&p.t==='mc')vis=p.show;
+  $('explainBox').innerHTML=`<div class="explain"><h2>💡 لنتعلّم معًا</h2><p class="why">${p.why||''}</p>${vis}</div>`;
+  $('explainBox').hidden=false;$('nextArea').hidden=false;
+  setTimeout(()=>$('explainBox').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+$('nextBtn').addEventListener('click',()=>{stopSpeak();next()});
+
+/* ---------- finish ---------- */
+function finish(){
+  const c=S.correct,N=S.N;
+  saveBest(S.lv.id,c,N);
+  const r=c/N,stars=c===N?3:r>=.8?2:r>=.5?1:0;
+  $('resTitle').textContent=stars===3?'ممتاز! علامة كاملة':stars===2?'عمل رائع!':stars===1?'أحسنت، واصل التدريب':'لنتدرّب أكثر';
+  $('resStars').innerHTML=[0,1,2].map(i=>STAR.replace('class="star"',`class="${i<stars?'star':'off'}"`)).join('');
+  $('resCorrect').textContent=ar(c)+' من '+ar(N);
+  $('resPts').textContent=ar(S.pts);
+  $('resMsg').textContent=`مجموع نقاطك الكلي: ${ar(store.total)}`;
+  tone(stars>=2?[523,659,784,1046]:[523,659],.14);
+  show('result');
+}
+$('againBtn').onclick=()=>start(S.lv);
+$('homeBtn').onclick=()=>{stopSpeak();renderHome();show('home')};
+$('backBtn').onclick=()=>{stopSpeak();renderHome();show('home')};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('play').hidden&&!$('nextArea').hidden){e.preventDefault();$('nextBtn').click()}});
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+const MOON='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+const isDark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+const paintTheme=()=>{$('themeIco').innerHTML=isDark()?SUN:MOON};
+$('themeBtn').addEventListener('click',()=>{const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('abtal-theme',n)}catch(e){}paintTheme()});
+paintTheme();
+window.addEventListener('pageshow',paintTheme);
+renderHome();
+})();
+</script>
+</body>
+</html>

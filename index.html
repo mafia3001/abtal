@@ -17,6 +17,7 @@
   --math:#2563EB; --math-soft:#EBF2FF; --math-lip:#1D4ED8;
   --sci:#15805D; --sci-soft:#E4F6EE; --sci-lip:#0F6347;
   --eng:#6D42C7; --eng-soft:#F0EAFE; --eng-lip:#532EA3;
+  --arb:#B4441A; --arb-soft:#FBEADF; --arb-lip:#8C3311;
   --gold:#E59A00; --gold-soft:#FFF4D6; --gold-border:#F3D27A;
   --shadow:0 4px 0 rgba(31,36,33,.08);
   --f-display:"Baloo Bhaijaan 2","Noto Sans Arabic","Dubai",system-ui,sans-serif;
@@ -28,6 +29,7 @@
   --math:#6FA0FF; --math-soft:#1B2A47; --math-lip:#3B6FD4;
   --sci:#43C596; --sci-soft:#16332A; --sci-lip:#228B66;
   --eng:#B094FF; --eng-soft:#292145; --eng-lip:#7454C9;
+  --arb:#F08A5D; --arb-soft:#3A2016; --arb-lip:#B85A33;
   --cta-ink:#0C121D;
   --gold:#FFCA3A; --gold-soft:#342A12; --gold-border:#66511C;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
@@ -38,6 +40,7 @@
   --math:#6FA0FF; --math-soft:#1B2A47; --math-lip:#3B6FD4;
   --sci:#43C596; --sci-soft:#16332A; --sci-lip:#228B66;
   --eng:#B094FF; --eng-soft:#292145; --eng-lip:#7454C9;
+  --arb:#F08A5D; --arb-soft:#3A2016; --arb-lip:#B85A33;
   --cta-ink:#0C121D;
   --gold:#FFCA3A; --gold-soft:#342A12; --gold-border:#66511C;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
@@ -189,6 +192,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .subject-card.math{--card-accent:var(--math);--card-soft:var(--math-soft);--card-lip:var(--math-lip)}
 .subject-card.sci{--card-accent:var(--sci);--card-soft:var(--sci-soft);--card-lip:var(--sci-lip)}
 .subject-card.eng{--card-accent:var(--eng);--card-soft:var(--eng-soft);--card-lip:var(--eng-lip)}
+.subject-card.arb{--card-accent:var(--arb);--card-soft:var(--arb-soft);--card-lip:var(--arb-lip)}
 
 .subject-card:hover{
   transform:translateY(-2px);
@@ -349,7 +353,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
       <div class="prog-row">
         <div class="prog-track"><div class="prog-fill" id="mathBar"></div></div>
-        <span class="prog-label num" id="mathDone">٠ من ٥٣ درسًا</span>
+        <span class="prog-label num" id="mathDone">٠ من ٥٤ درسًا</span>
       </div>
       <div class="card-foot">
         <span class="pts-tag">
@@ -416,6 +420,32 @@ button{font:inherit;color:inherit;cursor:pointer}
         <span class="cta">ابدأ الإنجليزي ←</span>
       </div>
     </a>
+    <a class="subject-card arb" href="./arabic/">
+      <div class="card-head">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M6 9c5-2 10-1 14 2 4-3 9-4 14-2v22c-5-2-10-1-14 2-4-3-9-4-14-2z" fill="var(--arb)" opacity=".16" stroke="var(--arb)" stroke-width="2.4" stroke-linejoin="round"/>
+            <text x="20" y="26" text-anchor="middle" fill="var(--arb)" font-family="Baloo Bhaijaan 2,system-ui,sans-serif" font-weight="800" font-size="15">ض</text>
+          </svg>
+        </div>
+        <div class="card-titles">
+          <span class="kicker">لغتي · الصف الثاني</span>
+          <h3>أبطال لغتي</h3>
+          <p>دروس الوحدات الأربع، مع ال الشمسية والقمرية والتنوين والتاء والأساليب والمفرد والمثنى والجمع.</p>
+        </div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-track"><div class="prog-fill" id="arbBar"></div></div>
+        <span class="prog-label num" id="arbDone">٠ من ١٩ درسًا</span>
+      </div>
+      <div class="card-foot">
+        <span class="pts-tag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
+          <span id="arbPts" class="num">٠</span> نقطة
+        </span>
+        <span class="cta">ابدأ لغتي ←</span>
+      </div>
+    </a>
   </main>
 
   <p class="foot">بوابة أبطال الصف الثاني الابتدائي · يمكنك التنقّل بين المواد في أي وقت.</p>
@@ -466,11 +496,13 @@ button{font:inherit;color:inherit;cursor:pointer}
     const m=readStore('abtal-math-v1');
     const s=readStore('abtal-science-v1');
     const e=readStore('abtal-english-v1');
-    document.getElementById('allPts').textContent=ar(m.total+s.total+e.total);
+    const a=readStore('abtal-arabic-v1');
+    document.getElementById('allPts').textContent=ar(m.total+s.total+e.total+a.total);
     const totalDone=
-      setSubject('math', m, 53) +
+      setSubject('math', m, 54) +
       setSubject('sci', s, 22) +
-      setSubject('eng', e, 25);
+      setSubject('eng', e, 25) +
+      setSubject('arb', a, 19);
     document.getElementById('allDone').textContent=ar(totalDone);
   }
   renderStats();
