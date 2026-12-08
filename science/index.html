@@ -210,6 +210,7 @@ details.chap>.levels{padding:0 10px 12px}
   </section>
 </div>
 
+<script src="./audio/manifest.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -615,8 +616,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 let ac=null;
 function tone(freqs,dur){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;freqs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);t+=dur*.8})}catch(e){}}
 
-/* ---------- speech ---------- */
+/* ---------- speech (neural MP3s with browser TTS fallback) ---------- */
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const HAS_NEURAL=!!(window.AUDIO_MANIFEST&&window.AUDIO_MANIFEST.size);
 let auto=true;try{auto=localStorage.getItem('abtal-science-auto')!=='0'}catch(e){}
 let voice=null;
 function pickVoice(){
@@ -631,42 +633,67 @@ if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoi
 const AR_DIG='٠١٢٣٤٥٦٧٨٩';
 const toLatinDigits=s=>s.replace(/[٠-٩]/g,d=>String(AR_DIG.indexOf(d)));
 const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h==null?'':h);d.querySelectorAll('.pupa,svg').forEach(x=>x.remove());return toLatinDigits(d.textContent).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu,' ').replace(/\s+/g,' ').trim()};
-let speakTimer=null;
-function stopSpeak(){clearTimeout(speakTimer);speakTimer=null;if(TTS)try{speechSynthesis.cancel()}catch(e){}}
-function speak(text,queue){
-  if(!TTS||!text)return;
+function hashText(s){
+  let h1=0x811c9dc5,h2=0x01000193;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,0x01000193)>>>0;h2=Math.imul(h2^(c+i),0x85ebca6b)>>>0}
+  return h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+}
+const player=new Audio();
+player.preload='auto';
+let speakTimer=null,playSeq=0;
+function stopSpeak(){
+  playSeq++;
+  clearTimeout(speakTimer);speakTimer=null;
+  try{player.pause();player.currentTime=0}catch(e){}
+  if(TTS)try{speechSynthesis.cancel()}catch(e){}
+}
+function playBrowserTTS(text,seq,done){
+  if(!TTS||!text||seq!==playSeq){done();return}
   if(!voice)pickVoice();
-  const run=()=>{
-    try{
-      if(speechSynthesis.paused)speechSynthesis.resume();
-      const u=new SpeechSynthesisUtterance(text);
-      u.lang=voice?voice.lang:'ar-SA';
-      if(voice)u.voice=voice;
-      u.rate=.88;u.pitch=1.02;
-      speechSynthesis.speak(u);
-    }catch(e){}
-  };
   try{
-    if(!queue&&(speechSynthesis.speaking||speechSynthesis.pending)){
-      speechSynthesis.cancel();
-      clearTimeout(speakTimer);
-      speakTimer=setTimeout(run,35);
-      return;
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=voice?voice.lang:'ar-SA';
+    if(voice)u.voice=voice;
+    u.rate=.88;u.pitch=1.02;
+    u.onend=u.onerror=()=>{if(seq===playSeq)done()};
+    speechSynthesis.speak(u);
+  }catch(e){done()}
+}
+function speakParts(parts){
+  const list=(Array.isArray(parts)?parts:[parts]).map(plain).filter(Boolean);
+  if(!list.length)return;
+  stopSpeak();
+  const seq=playSeq;
+  let idx=0;
+  function nextClip(){
+    if(seq!==playSeq||idx>=list.length)return;
+    const t=list[idx++],h=hashText(t);
+    const after=()=>{if(seq===playSeq)speakTimer=setTimeout(nextClip,110)};
+    if(HAS_NEURAL&&window.AUDIO_MANIFEST.has(h)){
+      player.onended=after;
+      player.onerror=()=>playBrowserTTS(t,seq,after);
+      player.src='./audio/'+h+'.mp3';
+      const pr=player.play();
+      if(pr&&pr.catch)pr.catch(()=>{if(seq===playSeq)playBrowserTTS(t,seq,after)});
+    }else{
+      playBrowserTTS(t,seq,after);
     }
-  }catch(e){}
-  run();
+  }
+  nextClip();
 }
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
-function questionText(p){
-  const parts=[plain(p.q)];const sh=plain(p.show);if(sh)parts.push(sh);
-  if(p.t==='or')parts.push('رتّب هذه البطاقات: '+p.bank.map(i=>plain(p.items[i][1])).join('، ')+'.');
-  else parts.push('الخيارات: '+p.choices.map((c,i)=>`${ORD[i]}: ${plain(c)}`).join('. ')+'.');
-  return parts.join('. ').replace(/([:؟.،])\s*\./g,'$1').replace(/\.\s*\./g,'.');
+function questionParts(p){
+  const prompt=[plain(p.q),plain(p.show)].filter(Boolean).join('. ').replace(/([:؟.،])\s*\./g,'$1').replace(/\.\s*\./g,'.');
+  const out=[prompt];
+  if(p.t==='or'){out.push('رتّب هذه البطاقات:');p.bank.forEach(i=>out.push(plain(p.items[i][1])))}
+  else{out.push('الخيارات:');p.choices.forEach((c,i)=>{out.push(ORD[i]);out.push(plain(c))})}
+  return out;
 }
 function updateAuto(){const b=$('autoBtn');b.classList.toggle('on',auto);b.setAttribute('aria-pressed',auto);b.textContent=auto?'🔊 قراءة تلقائية':'🔇 قراءة تلقائية'}
-$('autoBtn').addEventListener('click',()=>{auto=!auto;try{localStorage.setItem('abtal-science-auto',auto?'1':'0')}catch(e){}updateAuto();if(auto&&S&&S.p&&!S.done)speak(questionText(S.p));else stopSpeak()});
-$('readBtn').addEventListener('click',()=>{if(!TTS){const n=$('voiceNote');n.innerHTML='القراءة الصوتية لا تعمل داخل هذه الصفحة. افتح التطبيق في متصفح كروم أو سفاري من الرابط:<br><b dir="ltr">mafia3001.github.io/abtal/science</b>';n.hidden=false;return}if(!S||!S.p)return;pickVoice();$('voiceNote').hidden=!!voice||!speechSynthesis.getVoices().length;speak(questionText(S.p))});
-if(!TTS){$('autoBtn').hidden=true}
+$('autoBtn').addEventListener('click',()=>{auto=!auto;try{localStorage.setItem('abtal-science-auto',auto?'1':'0')}catch(e){}updateAuto();if(auto&&S&&S.p&&!S.done)speakParts(questionParts(S.p));else stopSpeak()});
+$('readBtn').addEventListener('click',()=>{if(!S||!S.p)return;if(!HAS_NEURAL&&!TTS){const n=$('voiceNote');n.innerHTML='القراءة الصوتية لا تعمل داخل هذه الصفحة. افتح التطبيق في متصفح كروم أو سفاري من الرابط:<br><b dir="ltr">mafia3001.github.io/abtal/science</b>';n.hidden=false;return}if(!HAS_NEURAL){pickVoice();$('voiceNote').hidden=!!voice||!speechSynthesis.getVoices().length}else{$('voiceNote').hidden=true}speakParts(questionParts(S.p))});
+if(!HAS_NEURAL&&!TTS){$('autoBtn').hidden=true}
 updateAuto();
 
 /* ---------- home ---------- */
@@ -710,7 +737,7 @@ function next(){
   $('fb').hidden=true;$('explainBox').hidden=true;$('nextArea').hidden=true;
   $('checkArea').hidden=p.t!=='or';
   drawAnswer();
-  if(auto)speak(questionText(p));
+  if(auto)speakParts(questionParts(p));
 }
 const itemHTML=it=>`<span class="em">${it[0]}</span><span>${it[1]}</span>`;
 function drawAnswer(marks){
@@ -754,13 +781,13 @@ function finish1(right,ansText){
     const f=$('fb');f.className='fb good';f.innerHTML=`${msg} <b class="num">+${ar(gain)}</b><small>${p.why||''}</small>`;f.hidden=false;
     card.classList.add('pop');tone([660,880],.12);
     $('nextArea').hidden=false;
-    if(auto)speakTimer=setTimeout(()=>speak('إجابة صحيحة. '+plain(p.why)),250);
+    if(auto)speakTimer=setTimeout(()=>speakParts(['إجابة صحيحة.',p.why]),250);
   }else{
     S.streak=0;
     const f=$('fb');f.className='fb bad';f.innerHTML=ansText?`الإجابة الصحيحة هي: <b>${ansText}</b>`:'الترتيب الصحيح موضّح في الشرح.';f.hidden=false;
     card.classList.add('shake');tone([300,220],.16);
     openExplain();
-    if(auto)speakTimer=setTimeout(()=>speak((ansText?'الإجابة الصحيحة هي: '+plain(ansText)+'. ':'الترتيب الصحيح: '+p.items.map(it=>plain(it[1])).join('، ')+'. ')+plain(p.why)),250);
+    if(auto)speakTimer=setTimeout(()=>speakParts(ansText?['الإجابة الصحيحة هي:',ansText,p.why]:['الترتيب الصحيح:',...p.items.map(it=>it[1]),p.why]),250);
   }
   S.i++;
 }
