@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>English Heroes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered column (max 560px): home with collapsible chapters, then question card, answer area and explanation. */
+:root{
+  --bg:#EFEDFB; --surface:#FFFFFF; --surface-2:#F6F5FD; --ink:#221E3D; --muted:#625C80; --line:#D6D2EE;
+  --accent:#5B46C9; --accent-ink:#FFFFFF; --accent-soft:#E6E1FA;
+  --sky:#2F7FD8; --sky-soft:#DCEBFB; --sun:#F2A900; --sun-soft:#FFF1CC;
+  --good:#1F9D55; --good-soft:#D9F3E1; --bad:#D2412F; --bad-soft:#FBE2DE;
+  --shadow:0 2px 0 rgba(34,30,61,.10);
+  --f-display:"Baloo 2",system-ui,sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#15132A; --surface:#211E3B; --surface-2:#1A1832; --ink:#ECEAFB; --muted:#A9A4CB; --line:#3A3563;
+  --accent:#A99BFF; --accent-ink:#17123A; --accent-soft:#2E2856;
+  --sky:#7DB6F5; --sky-soft:#1B3150; --sun:#FFCB3D; --sun-soft:#3B3213;
+  --good:#58D88A; --good-soft:#173A26; --bad:#FF8070; --bad-soft:#40211D;
+  --shadow:0 2px 0 rgba(0,0,0,.35); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#15132A; --surface:#211E3B; --surface-2:#1A1832; --ink:#ECEAFB; --muted:#A9A4CB; --line:#3A3563;
+  --accent:#A99BFF; --accent-ink:#17123A; --accent-soft:#2E2856;
+  --sky:#7DB6F5; --sky-soft:#1B3150; --sun:#FFCB3D; --sun-soft:#3B3213;
+  --good:#58D88A; --good-soft:#173A26; --bad:#FF8070; --bad-soft:#40211D;
+  --shadow:0 2px 0 rgba(0,0,0,.35); color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+.em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand h1{font-size:1.65rem;font-weight:800}
+.brand p{margin:0;color:var(--muted);font-size:.9rem}
+.points{display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 10px 4px 14px;font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space:nowrap}
+.points svg{width:22px;height:22px}
+.star{fill:var(--sun)}
+.tools{display:flex;justify-content:center;gap:8px;width:100%}
+.read-btn{background:var(--sky-soft);color:var(--sky);border:2px solid var(--sky);border-radius:999px;padding:6px 16px;font-family:var(--f-display);font-weight:700;font-size:1rem}
+.read-btn:active{transform:translateY(1px)}
+.icon-btn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.note{font-size:.82rem;color:var(--muted);text-align:center;margin:0}
+.icon-btn{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.idea{background:var(--accent-soft);border-radius:16px;padding:12px 16px}
+.idea b{font-family:var(--f-display);font-size:1.05rem}
+.idea p{margin:2px 0 0}
+.levels{display:grid;gap:10px}
+details.chap{background:var(--surface);border:2px solid var(--line);border-radius:18px}
+details.chap>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:12px}
+details.chap>summary::-webkit-details-marker{display:none}
+details.chap>summary .ico{font-size:1.9rem;flex:none}
+details.chap>summary .tt{flex:1;min-width:0}
+details.chap>summary h2{font-size:1.1rem;font-weight:800}
+details.chap>summary small{display:block;color:var(--muted);font-weight:600;font-size:.82rem}
+details.chap>summary::after{content:"▾";font-size:1.2rem;color:var(--muted);transition:transform .2s}
+details.chap[open]>summary::after{transform:rotate(180deg)}
+details.chap>.levels{padding:0 10px 12px}
+.lvl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;text-align:left;background:var(--surface-2);border:2px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.lvl:hover{border-color:var(--accent)}
+.lvl h3{font-size:1.05rem;font-weight:700}
+.lvl small{color:var(--muted);font-size:.86rem;grid-column:1}
+.lvl .ex{grid-row:1 / span 2;grid-column:2;font-size:1.9rem;background:var(--surface);border-radius:12px;padding:4px 10px}
+.lvl .tag{display:inline-block;margin-inline-start:6px;font-size:.74rem;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:0 8px;vertical-align:middle;white-space:nowrap}
+.best{font-size:.82rem;color:var(--good);font-weight:600}
+.foot{color:var(--muted);font-size:.8rem;text-align:center}
+
+.prog{display:flex;align-items:center;gap:10px}
+.prog-track{flex:1;height:12px;background:var(--surface);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:var(--good);border-radius:999px;transition:width .3s}
+.prog span{font-family:var(--f-display);font-weight:700;white-space:nowrap}
+
+.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.task{font-family:var(--f-display);font-size:1.3rem;font-weight:700;text-align:center}
+.prompt{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.big-em{font-size:3.2rem;text-align:center;line-height:1.2;letter-spacing:.05em}
+.stmt{font-family:var(--f-display);font-size:1.45rem;font-weight:700;text-align:center;line-height:1.55}
+.big-em.sm{font-size:2.1rem}
+.emrow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:1.7rem}
+.fb{width:100%;border-radius:14px;padding:10px 14px;font-weight:600;text-align:center}
+.fb.good{background:var(--good-soft);color:var(--good)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.info{background:var(--accent-soft);color:var(--accent)}
+.fb small{display:block;font-weight:500;color:var(--ink);margin-top:2px}
+
+.choices{display:grid;gap:10px;width:100%}
+.choices.two{grid-template-columns:1fr 1fr}
+.choice{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--surface);box-shadow:var(--shadow);font-family:var(--f-display);font-weight:700;font-size:1.15rem;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice.ok{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.choice.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.choice[disabled]{cursor:default}
+
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.slot{min-width:86px;min-height:78px;border-radius:14px;border:2.5px dashed var(--accent);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;font-family:var(--f-display);font-weight:700;font-size:.95rem}
+.slot .n{color:var(--accent);font-size:.8rem}
+.slot.filled{border-style:solid;background:var(--accent-soft)}
+.slot.ok{border-color:var(--good);background:var(--good-soft)}
+.slot.no{border-color:var(--bad);background:var(--bad-soft)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;padding-top:10px;border-top:2px dashed var(--line)}
+.chip{min-width:86px;min-height:70px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;font-family:var(--f-display);font-weight:700;font-size:.95rem}
+.chip .em,.slot .em{font-size:1.7rem}
+.chip:hover{border-color:var(--accent)}
+.chip[disabled]{opacity:.35}
+
+.actions{display:flex;gap:10px}
+.btn{flex:1;min-height:54px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:800;font-size:1.25rem;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.btn.good{background:var(--good);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--good) 60%,#000)}
+
+.explain{background:var(--surface);border:2px solid var(--sky);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.explain h2{font-size:1.25rem;font-weight:800;color:var(--sky)}
+.why{margin:0;font-size:1.08rem}
+.ans-line{font-family:var(--f-display);font-weight:800;font-size:1.25rem;text-align:center;background:var(--surface-2);border-radius:12px;padding:6px}
+.seqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.seqrow .it{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;padding:6px;border-radius:12px;background:var(--surface-2);font-family:var(--f-display);font-weight:700;font-size:.9rem;text-align:center}
+.seqrow .it .em{font-size:1.7rem}
+.seqrow .arr{color:var(--sky);font-weight:800;font-size:1.3rem}
+.pupa{width:28px;height:30px;display:block}
+
+.result{text-align:center;align-items:center}
+.big-stars{display:flex;gap:6px;justify-content:center}
+.big-stars svg{width:56px;height:56px}
+.big-stars .off{fill:var(--line)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.stat div{background:var(--surface-2);border-radius:14px;padding:10px}
+.stat b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}.prog-fill{transition:none}}
+@media (max-width:380px){.choices.two{grid-template-columns:1fr}}
+.play-btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 26px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.play-btn:active{transform:translateY(2px);box-shadow:none}
+.choice .pic{font-size:2.6rem}
+.chip .em:empty,.slot .em:empty{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="home">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="bar">
+        <div class="brand"><h1>English Heroes</h1><p>We Can! 2 · Grade 2 · Term 1</p></div>
+        <div class="bar-actions">
+          <a class="icon-btn" href="../">← Subjects</a>
+          <div class="points" title="Total points"><svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg><span id="totalPts" class="num">0</span></div>
+        </div>
+      </div>
+      <div class="idea"><b>How do I play?</b><p>Open a unit, choose a lesson and answer the questions. Press 🔊 to hear the words. Every right answer gives you points. If you make a mistake, I explain the answer.</p></div>
+      <div class="levels" id="levels"></div>
+      <p class="foot">Up to 10 questions in each round.<br>10 points for every right answer, and a 5-point bonus for 3 right answers in a row.</p>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="bar">
+        <button class="icon-btn" id="backBtn" type="button">← Lessons</button>
+        <button class="icon-btn" id="autoBtn" type="button" aria-pressed="true">🔊 Auto read</button>
+        <div class="points"><svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg><span id="roundPts" class="num">0</span></div>
+      </div>
+      <div class="prog"><div class="prog-track"><div class="prog-fill" id="progFill" style="width:0"></div></div><span id="progTxt"></span></div>
+      <div class="card" id="taskCard">
+        <div class="tools"><button class="read-btn" id="readBtn" type="button">🔊 Read the question</button></div>
+        <p class="note" id="voiceNote" hidden>There is no English voice on this device. Try another device or add an English voice in the device settings.</p>
+        <div class="task" id="taskTitle"></div>
+        <div class="prompt" id="promptBox" hidden></div>
+        <div id="answerBox" style="width:100%"></div>
+        <div class="fb" id="fb" hidden></div>
+      </div>
+      <div class="actions" id="checkArea" hidden><button class="btn" id="checkBtn" type="button" disabled>Check</button></div>
+      <div id="explainBox" hidden></div>
+      <div class="actions" id="nextArea" hidden><button class="btn good" id="nextBtn" type="button">Next question →</button></div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card result">
+      <h2 id="resTitle" style="font-size:1.7rem"></h2>
+      <div class="big-stars" id="resStars"></div>
+      <div class="stat">
+        <div><b id="resCorrect" class="num"></b><span>right answers</span></div>
+        <div><b id="resPts" class="num"></b><span>points this round</span></div>
+      </div>
+      <p id="resMsg" style="margin:0"></p>
+      <div class="actions" style="width:100%"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="homeBtn" type="button">Lessons</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const ar=n=>String(n);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const STAR='<svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>';
+const MAXQ=10;
+
+/* ---------- question builders ---------- */
+const MC=(q,ans,wrong,why,show)=>({t:'mc',q,ans,wrong,why,show});
+const TF=(s,a,why,show)=>({t:'tf',q:'Is this true?',show:`<div class="stmt">${s}</div>${show||''}`,a,why});
+const OR=(q,items,why)=>({t:'or',q,items,why});
+const EM=s=>`<div class="big-em em${Array.from(s).length>6?' sm':''}">${s}</div>`;
+const PLAY=w=>`<button type="button" class="play-btn" data-say="${w.replace(/"/g,'&quot;')}">🔊 Listen</button>`;
+const PIC=e=>`<span class="em pic">${e}</span>`;
+/* listen to a word, choose the picture */
+const LP=(word,e,pool,why)=>({t:'mc',listen:true,say:word,q:'Listen and choose the picture.',show:PLAY(word),ans:PIC(e),wrong:shuf(pool.filter(x=>x[1]!==e)).slice(0,3).map(x=>PIC(x[1])),why:why||`${e} ${word}`,word});
+/* listen to a word or sentence, choose the words */
+const LW=(say,wrong,why)=>({t:'mc',listen:true,say,q:'Listen and choose what you hear.',show:PLAY(say),ans:say,wrong,why:why||say,word:say});
+/* see the picture, choose the word */
+const PW=(word,e,pool,q,why)=>MC(q||'What is this?',word,shuf(pool.filter(x=>x[0]!==word)).slice(0,3).map(x=>x[0]),why||`${e} ${word}`,EM(e));
+const REP=(n,f)=>Array.from({length:n},f).flat();
+const gen=(f,n)=>()=>REP(n,f);
+const fromTable=(T,n)=>shuf(T).slice(0,n);
+
+/* ---------- word tables (from the book) ---------- */
+const FEEL=[['hungry','🍽️'],['thirsty','🥤'],['sleepy','😴'],['hot','🥵'],['cold','🥶'],['scared','😨']];
+const ACTS=[['Clap your hands.','👏'],['Stamp your foot.','🦶'],['Nod your head.','🙂'],['Snap your fingers.','🫰'],['Thump your chest.','✊']];
+const CLOTHES=[['a cap','🧢'],['sunglasses','🕶️'],['a T-shirt','👕'],['a jacket','🧥'],['jeans','👖'],['a hat','👒'],['a blouse','👚'],['shoes','👟'],['a dress','👗'],['sandals','👡'],['a shirt','👔'],['glasses','👓']];
+const COLORS=[['green','🟢'],['blue','🔵'],['red','🔴'],['yellow','🟡'],['black','⚫'],['white','⚪'],['orange','🟠'],['purple','🟣'],['brown','🟤']];
+const DOING=[['watching TV','📺'],['eating snacks','🍿'],['doing karate','🥋'],['playing football','⚽'],['playing computer games','🎮'],['doing my homework','📝']];
+const NATURE=[['a snake','🐍'],['a plastic bag','🛍️'],['a flower','🌸'],['mountains','⛰️'],['a campfire','🔥'],['stars','⭐'],['an elephant','🐘'],['a mouse','🐭']];
+const OPP=[['long','short'],['big','small'],['quiet','noisy'],['weak','strong'],['beautiful','ugly'],['hot','cold']];
+const SEASONS=[['fall','🍂',['September','October','November']],['winter','❄️',['December','January','February']],['spring','🌸',['March','April','May']],['summer','☀️',['June','July','August']]];
+const TASTE=[['Lemons are sour.','🍋','sour'],['Apples are sweet.','🍎','sweet'],['Cherries are sweet.','🍒','sweet'],['My soup is hot.','🍲','hot'],['Ice cream is cold.','🍦','cold'],['Rice is hot.','🍚','hot'],['Chips are salty.','🍟','salty']];
+const ABC=[['apple','🍎'],['bear','🐻'],['cow','🐄'],['duck','🦆'],['egg','🥚'],['fish','🐟'],['goat','🐐'],['hat','🎩'],['ink','🖋️'],['jet','✈️'],['kiwi','🥝'],['lion','🦁'],['monkey','🐒'],['nest','🪺'],['octopus','🐙'],['parrot','🦜'],['quilt','🛏️'],['rabbit','🐇'],['sun','☀️'],['tiger','🐯'],['umbrella','☂️'],['vase','🏺'],['wolf','🐺'],['fox','🦊'],['yard','🏡'],['zebra','🦓']];
+const PB=[['parrot','🦜','p'],['pen','🖊️','p'],['panda','🐼','p'],['bear','🐻','b'],['banana','🍌','b'],['bed','🛏️','b']];
+const TD=[['tiger','🐯','t'],['tomato','🍅','t'],['telephone','☎️','t'],['door','🚪','d'],['doll','🪆','d'],['duck','🦆','d']];
+const CG=[['cat','🐱','c'],['cake','🎂','c'],['cap','🧢','c'],['goat','🐐','g'],['gorilla','🦍','g'],['girl','👧','g']];
+const ORDS=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const LETTERS='ABCDEFGHIJ';
+
+/* ---------- generators ---------- */
+const lpFrom=T=>()=>{const[w,e]=pick(T);return LP(w,e,T)};
+const pwFrom=(T,q)=>()=>{const[w,e]=pick(T);return PW(w,e,T,q)};
+function ordinalQ(){const k=rnd(0,9);return Math.random()<.5
+  ?MC(`${LETTERS[k]} is the ___ letter of the alphabet.`,ORDS[k],shuf(ORDS.filter((_,i)=>i!==k)).slice(0,3),`${LETTERS[k]} is the ${ORDS[k]} letter: ${LETTERS.slice(0,k+1).split('').join(', ')}.`,`<div class="stmt">${LETTERS.slice(0,k+1).split('').join(' ')}</div>`)
+  :MC(`Number ${k+1}. Which word is it?`,ORDS[k],shuf(ORDS.filter((_,i)=>i!==k)).slice(0,3),`${k+1} → ${ORDS[k]}.`,EM(['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'][k]))}
+function startQ(T,a,b){return()=>{const[w,e,l]=pick(T);return MC(`Does ${e} ${w} start with ${a} or ${b}?`,l,[l===a?b:a],`${w} starts with ${l}: ${l}, ${l}, ${w}.`,EM(e))}}
+function firstLetterQ(){const[w,e]=pick(ABC),L=w[0];const others=shuf('abcdefghijklmnoprstuvwyz'.split('').filter(x=>x!==L)).slice(0,3);
+  return MC(`${e} ${w}. Which letter does it start with?`,L.toUpperCase()+L,others.map(x=>x.toUpperCase()+x),`${L.toUpperCase()} says ${L}, ${L}, ${w}.`,EM(e))}
+function spellQ(){const[w,e]=pick(ABC.filter(x=>x[0].length<=5&&new Set(x[0]).size===x[0].length));return OR(`Put the letters in order: ${e}`,w.split('').map(c=>['',c]),`${e} ${w}: ${w.split('').join(' - ')}.`)}
+function oppQ(){const[a,b]=pick(OPP),[x,y]=Math.random()<.5?[a,b]:[b,a];return MC(`What is the opposite of “${x}”?`,y,shuf(OPP.flat().filter(z=>z!==x&&z!==y)).slice(0,3),`${x} ↔ ${y}`)}
+function seasonQ(){const[s,e,ms]=pick(SEASONS),m=pick(ms);return Math.random()<.5
+  ?MC(`${m} is in which season?`,s,SEASONS.filter(x=>x[0]!==s).map(x=>x[0]),`${ms.join(', ')}: it’s ${s}.`,EM(e))
+  :OR(`Put the ${s} months in order. ${e}`,ms.map(x=>['🗓️',x]),`${s}: ${ms.join(', ')}.`)}
+function tasteQ(){const[s,e,t]=pick(TASTE);const ws=['sweet','sour','salty','hot','cold'].filter(x=>x!==t);return MC(`${e} ${s.replace(t,'___')}`,t,ws,s,EM(e))}
+function pluralQ(){const P=[['mountains','z'],['flowers','z'],['hills','z'],['cats','s'],['ducks','s'],['snakes','s'],['faces','iz'],['dresses','iz'],['noses','iz']];const[w,s]=pick(P);
+  const lab={z:'/z/',s:'/s/',iz:'/ɪz/'};return {...LW(w,[]),q:'Listen. What sound does the end make?',ans:lab[s],wrong:Object.values(lab).filter(x=>x!==lab[s]),why:`${w} ends with ${lab[s]}.`}}
+function clusterQ(T,q){return()=>{const[w,e,c]=pick(T);const cs=[...new Set(T.map(x=>x[2]))];return MC(`${e} ___${w.slice(c.length)}  ${q||''}`.trim(),c,cs.filter(x=>x!==c),`${c} + ${w.slice(c.length)} = ${w}.`,EM(e))}}
+const C1=[['plane','✈️','pl'],['plate','🍽️','pl'],['blue','🔵','bl'],['black','⚫','bl']];
+const C2=[['tree','🌳','tr'],['truck','🚚','tr'],['dress','👗','dr'],['drink','🥤','dr']];
+const C3=[['grass','🌿','gr'],['crab','🦀','cr'],['glass','🥛','gl'],['class','🏫','cl']];
+const C4=[['snake','🐍','sn'],['snow','❄️','sn'],['shake','🤝','sh'],['show','🎭','sh']];
+const C5=[['cap','🧢','c'],['clap','👏','cl'],['lock','🔒','l'],['clock','⏰','cl']];
+
+/* ---------- lessons ---------- */
+const GROUPS=[
+ {e:'🏫',n:'Introduction',u:'Classroom English'},
+ {e:'😊',n:'Unit 1: Feelings',u:'Pages 4–11'},
+ {e:'👕',n:'Unit 2: Things We Wear',u:'Pages 12–19'},
+ {e:'⚽',n:'Unit 3: Things We Do',u:'Pages 20–27'},
+ {e:'⛰️',n:'Unit 4: Beautiful Nature',u:'Pages 28–35'},
+ {e:'🤝',n:'Unit 5: Friends, Actions, Things',u:'Pages 36–43'},
+ {e:'🔤',n:'Phonics Practice',u:'Pages 44–51'},
+ {e:'🏆',n:'Challenge',u:'Questions from every lesson'}];
+
+const LEVELS=[
+/* ===== Introduction ===== */
+{id:'intro',g:0,tag:'p. 2–3',name:'Classroom English',sub:'What we say in class',ex:'🏫',qs:()=>[
+ MC('The class begins. The teacher says:','Good morning. Welcome to class.',['Good-bye.','Let’s finish.','One more time.'],'At the start: “Good morning. Welcome to class.”',EM('🌅🏫')),
+ MC('Your friend says: “Let’s play a game.” You say:','Good idea!',['Good-bye.','Watch me.','Make pairs.'],'“Let’s play a game.” → “Good idea!”',EM('🎲')),
+ MC('The teacher wants you to look at her. She says:','Watch me.',['Make pairs.','Stop!','Good-bye.'],'“Watch me.” means look at me.',EM('👀')),
+ MC('The teacher wants you to work with a partner. She says:','Make pairs.',['Watch me.','Let’s finish.','Good morning.'],'“Make pairs.” means find a partner.',EM('👫')),
+ MC('The game must stop. The teacher says:','Okay! Stop!',['Let’s start!','Good idea!','One more time.'],'“Okay! Stop!”',EM('✋')),
+ MC('The teacher wants to know if you can begin. She says:','Are you ready?',['You were great!','Good-bye.','Watch me.'],'“Are you ready?” — “Yeah!”',EM('🙋')),
+ MC('The teacher wants you to do it again. She says:','One more time.',['Let’s finish.','Good-bye.','Make pairs.'],'“Let’s do it again. One more time.”',EM('🔁')),
+ MC('You did very well. The teacher says:','Wow! Good job!',['Please listen to me.','Okay! Stop!','Make pairs.'],'“Wow! Good job!”',EM('🌟')),
+ MC('The class ends. The teacher says:','Good-bye.',['Good morning.','Let’s start!','Are you ready?'],'At the end of class: “You were great! Good-bye.”',EM('👋')),
+ MC('The teacher wants you to hear her. She says:','Please listen to me.',['Watch me.','Good idea!','Let’s finish.'],'“Please listen to me.”',EM('👂')),
+ OR('Put the class in order:',[['🌅','Good morning.'],['▶️','Let’s start!'],['🏁','Let’s finish.'],['👋','Good-bye.']],'We start with “Good morning” and end with “Good-bye.”'),
+ LW('Let’s start!',['Let’s finish.','Good-bye.','Watch me.']),
+ LW('You were great!',['Are you ready?','Make pairs.','Good idea!']),
+ LW('Good idea!',['Good-bye.','One more time.','Watch me.'])]},
+
+/* ===== Unit 1 ===== */
+{id:'u1talk',g:1,tag:'p. 4–5, 7',name:'Talk Time: Hello!',sub:'Greetings, How are you?, first, second, third…',ex:'👋',qs:()=>[
+ MC('Someone says: “Hi. It’s nice to meet you.” You say:','It’s nice to meet you, too.',['I’m hungry.','Good-bye.','It’s mine.'],'“It’s nice to meet you.” → “It’s nice to meet you, too.”',EM('🤝')),
+ MC('Someone asks: “How are you?” You say:','I’m great, thanks. And you?',['It’s nice to meet you.','I’m first!','Whose hat is this?'],'“How are you?” → “I’m great, thanks. And you?” → “I’m fine.”',EM('😄')),
+ MC('“I’m great, thanks. And you?” Your friend says:','I’m fine.',['Hello!','I’m third!','Good idea!'],'“And you?” → “I’m fine.”',EM('🙂')),
+ OR('Put the talk in order:',[['👋','Hello!'],['🙂','Hi. How are you?'],['😄','I’m great, thanks. And you?'],['👍','I’m fine.']],'Hello! → Hi. How are you? → I’m great, thanks. And you? → I’m fine.'),
+ OR('Put the line in order:',[['🥇','first'],['🥈','second'],['🥉','third'],['4️⃣','fourth'],['5️⃣','fifth']],'first, second, third, fourth, fifth.'),
+ TF('When you talk, use big smiles and keep eye contact.',true,'Tips from the book: big smiles, gestures, a strong voice and eye contact.',EM('😊👀')),
+ TF('When you talk, use a very quiet voice.',false,'Talk with a strong voice.',EM('🗣️')),
+ LW('It’s nice to meet you.',['It’s nice to meet you, too.','How are you?','I’m fine.']),
+ LW('How are you?',['Who are you?','Where are you?','I’m fine.']),
+ ...REP(4,ordinalQ)]},
+
+{id:'u1chant',g:1,tag:'p. 6–7',name:'Chant: If You’re Happy',sub:'Actions and the sounds c / cl',ex:'👏',qs:()=>[
+ MC('If you’re happy and you know it, ___ your hands.','clap',['stamp','nod','snap'],'If you’re happy and you know it, clap your hands. 👏',EM('😊👏')),
+ MC('If you’re happy and you know it, then your ___ will surely show it.','face',['hands','foot','chest'],'Then your face will surely show it.',EM('😀')),
+ MC('Stamp your ___.','foot',['head','fingers','hands'],'Stamp your foot. 🦶',EM('🦶')),
+ MC('Nod your ___.','head',['foot','chest','fingers'],'Nod your head.',EM('🙂')),
+ MC('Snap your ___.','fingers',['head','foot','chest'],'Snap your fingers. 🫰',EM('🫰')),
+ ...REP(3,lpFrom(ACTS)),
+ ...REP(3,()=>{const[w,e]=pick(C5);return LP(w,e,C5)}),
+ MC('Which word starts with cl?','clock',['cap','lock','cat'],'cl: clap, clock.',EM('⏰'))]},
+
+{id:'u1words',g:1,tag:'p. 8–9',name:'Words in Action: Feelings',sub:'What’s the matter? I’m hungry…',ex:'😴',qs:()=>[
+ ...REP(4,lpFrom(FEEL)),
+ ...REP(3,()=>{const[w,e]=pick(FEEL);return MC(`What’s the matter? ${e}`,`I’m ${w}.`,FEEL.filter(x=>x[0]!==w).map(x=>`I’m ${x[0]}.`),`${e} I’m ${w}.`,EM(e))}),
+ MC('You want water. What’s the matter?','I’m thirsty.',['I’m hungry.','I’m sleepy.','I’m hot.'],'Water → thirsty.',EM('💧')),
+ MC('You want food. What’s the matter?','I’m hungry.',['I’m cold.','I’m thirsty.','I’m scared.'],'Food → hungry.',EM('🍽️')),
+ MC('You want to go to bed. What’s the matter?','I’m sleepy.',['I’m hot.','I’m hungry.','I’m scared.'],'Bed → sleepy.',EM('🛏️')),
+ MC('It’s snowing. What’s the matter?','I’m cold.',['I’m hot.','I’m thirsty.','I’m sleepy.'],'Snow → cold.',EM('❄️')),
+ MC('Ali is hungry. We say:','He’s hungry.',['She’s hungry.','I’m hungry.','It’s hungry.'],'Ali is a boy: He’s hungry!',EM('👦')),
+ MC('What do we ask?','What’s the matter?',['What’s the time?','What’s your name?','Whose hat is this?'],'“What’s the matter?” — “I’m hungry.”')]},
+
+{id:'u1phon',g:1,tag:'p. 10–11',name:'Phonics: a and a_e, i and i_e',sub:'cap / cape, tap / tape, pin / pine',ex:'🍎',qs:()=>[
+ MC('Add e to “cap”. What word do you get?','cape',['cup','cop','clap'],'cap + e = cape. The a says its name.'),
+ MC('Add e to “tap”. What word do you get?','tape',['tip','top','type'],'tap + e = tape.'),
+ MC('Add e to “pin”. What word do you get?','pine',['pan','pen','pink'],'pin + e = pine. The i says its name.'),
+ MC('Add e to “Tim”. What word do you get?','time',['tame','tom','team'],'Tim + e = time.'),
+ MC('Which word has a long a (a_e)?','cape',['cap','tap','apple'],'a_e: cape, tape.'),
+ MC('Which word has a short a?','cap',['cape','tape','apron'],'a: cap, tap, apple.'),
+ MC('Which word has a long i (i_e)?','pine',['pin','ink','Tim'],'i_e: pine, time.'),
+ MC('Which word has a short i?','ink',['iron','pine','time'],'I says i, i, ink.'),
+ ...REP(4,()=>{const T=[['cap','🧢'],['cape','🦸'],['tap','🚰'],['tape','📼'],['pin','📌'],['pine','🌲']];const[w,e]=pick(T);return LP(w,e,T)}),
+ TF('A kind word is a form of charity.',true,'Advice Time: A kind word is a form of charity. — Prophet Muhammad ﷺ',EM('💬❤️'))]},
+
+/* ===== Unit 2 ===== */
+{id:'u2talk',g:2,tag:'p. 12–13',name:'Talk Time: Whose hat is this?',sub:'I like your…, It’s mine, Thank you',ex:'👒',qs:()=>[
+ MC('Your friend says: “Wow! I like your hat!” You say:','Thank you.',['It’s not mine.','I’m sleepy.','Good-bye.'],'“I like your hat!” → “Thank you.”',EM('👒')),
+ MC('“Whose hat is this?” It is your hat. You say:','It’s mine.',['It’s not mine.','You’re welcome.','I’m fine.'],'It’s my hat. It’s mine.',EM('👒🙋')),
+ MC('“Whose hat is this?” It is NOT your hat. You say:','It’s not mine.',['It’s mine.','Thank you.','Hello!'],'It’s not my hat. It’s not mine.',EM('👒🤷')),
+ MC('Someone says “Thank you.” You say:','You’re welcome.',['It’s mine.','I like your hat!','Who’s wearing green?'],'“Thank you.” → “You’re welcome.”',EM('😊')),
+ MC('It’s my hat. It’s ___.','mine',['me','my','I'],'It’s my hat = It’s mine.'),
+ OR('Put the talk in order:',[['👒','Whose hat is this?'],['🙋','It’s mine.'],['🙏','Thank you.'],['😊','You’re welcome.']],'Whose hat is this? → It’s mine. → Thank you. → You’re welcome.'),
+ MC('Which word asks about a person?','who',['what','white','whose hat'],'Who’s wearing white? The girl’s wearing white.'),
+ MC('Which word is a color?','white',['who','what','whose'],'who, whose, what, white — white is a color. ⚪'),
+ LW('Whose hat is this?',['Who is this?','What is this?','Whose cap is that?']),
+ LW('I like your hat!',['I like your cap!','It’s my hat.','Wow! A hat!'])]},
+
+{id:'u2chant',g:2,tag:'p. 14–15',name:'Chant: Who is Wearing Green?',sub:'Colors, Who’s = Who is, gr words',ex:'🟢',qs:()=>[
+ ...REP(5,lpFrom(COLORS)),
+ ...REP(2,pwFrom(COLORS,'What color is it?')),
+ MC('Who’s wearing green? “Who’s” means:','Who is',['Who has','Whose','Who was'],'Who’s = Who is.'),
+ MC('Who is wearing green? I am wearing green today. Look at ___.','me',['my','mine','I'],'Look at me, and you will see, that I am wearing green today.',EM('🟢')),
+ MC('The ___ass is ___een. Which letters?','gr',['bl','pl','cl'],'The grass is green. It’s great!',EM('🌿🟢')),
+ MC('Which word starts with gr?','grass',['glass','class','crab'],'gr: grass, green, great.',EM('🌿'))]},
+
+{id:'u2words',g:2,tag:'p. 16–17',name:'Words in Action: Clothes',sub:'I’m wearing a cap, jeans, shoes…',ex:'👕',qs:()=>[
+ ...REP(5,lpFrom(CLOTHES)),
+ ...REP(4,pwFrom(CLOTHES,'What is this?')),
+ MC('Finish the sentence: I’m ___ a T-shirt today.','wearing',['wear','wears','to wear'],'I’m wearing a T-shirt today.',EM('👕')),
+ MC('Which one do you wear on your feet?','shoes',['a cap','a jacket','sunglasses'],'We wear shoes on our feet. 👟'),
+ MC('Which one do you wear on your eyes?','sunglasses',['jeans','a skirt','shoes'],'Sunglasses 🕶️.'),
+ MC('Your friend can’t hear you. He says:','Once more, please!',['Thank you.','I’m wearing a hat.','Good morning.'],'“What? I can’t remember. Once more, please!”')]},
+
+{id:'u2phon',g:2,tag:'p. 18–19',name:'Phonics: P and B, pl and bl',sub:'parrot, pen, panda / bear, banana, bed',ex:'🦜',qs:()=>[
+ ...REP(5,startQ(PB,'p','b')),
+ ...REP(2,lpFrom(PB)),
+ ...REP(3,clusterQ(C1)),
+ MC('The ___ate is ___ue. Which letters?','pl … bl',['bl … pl','pl … pl','bl … bl'],'The plate is blue.',EM('🍽️🔵')),
+ TF('Hold a tissue in front of your mouth. When you say “parrot”, the tissue moves.',true,'P is a puff of air: the tissue moves!',EM('🧻🦜')),
+ TF('Advice Time: Dress neatly.',true,'Dress neatly. 👔',EM('👔'))]},
+
+/* ===== Unit 3 ===== */
+{id:'u3talk',g:3,tag:'p. 20–21',name:'Talk Time: On the Phone',sub:'Can I speak to…? What are you doing?',ex:'☎️',qs:()=>[
+ MC('Joe answers the phone: “Hello. Can I speak to Joe?” Joe says:','Speaking.',['Good-bye.','It’s mine.','I’m hot.'],'“Can I speak to Joe?” → “Speaking.”',EM('☎️')),
+ MC('“It’s Labeeb. What are you doing?”','I’m doing my homework.',['I’m fine.','It’s nice to meet you.','You’re welcome.'],'“What are you doing?” → “I’m doing my homework.”',EM('📝')),
+ MC('“What’s your dad doing?”','He’s watching TV.',['She’s watching TV.','I’m watching TV.','It’s TV.'],'Dad is a man: He’s watching TV.',EM('📺')),
+ MC('Adel says: “I’m eating snacks!” Samir says:','Lucky you!',['Speak up!','Good-bye.','It’s not mine.'],'“I’m eating snacks!” → “Lucky you!”',EM('🍿')),
+ MC('You can’t hear your friend on the phone. You say:','Speak up!',['Lucky you!','Speaking.','Thank you.'],'“Speak up!” means talk louder.',EM('🔊')),
+ OR('Put the phone talk in order:',[['☎️','Hello. Can I speak to Joe?'],['🙋','Speaking.'],['❓','It’s Labeeb. What are you doing?'],['📝','I’m doing my homework.']],'Ask for the person, they say “Speaking,” then talk.'),
+ MC('In “phone”, the letters ph say:','f',['p','h','b'],'ph says f: phone, photo, phonics, elephant.',EM('📱')),
+ MC('I like the ele___ant ___oto. Which letters?','ph',['f','p','b'],'I like the elephant photo. 🐘📷'),
+ ...REP(2,()=>{const T=[['phone','📱'],['photo','📷'],['elephant','🐘']];const[w,e]=pick(T);return LP(w,e,T.concat([['bear','🐻']]))})]},
+
+{id:'u3chant',g:3,tag:'p. 22–23',name:'Chant: What Are You Doing?',sub:'I’m doing karate, I’m playing football',ex:'🥋',qs:()=>[
+ MC('What are you doing? I’m ___ karate.','doing',['playing','eating','watching'],'I’m doing karate. 🥋',EM('🥋')),
+ MC('What are you doing? I’m ___ football.','playing',['doing','eating','watching'],'I’m playing football. ⚽',EM('⚽')),
+ MC('I’m playing football, and how ___ you?','about',['are','is','do'],'…and how about you?',EM('⚽❓')),
+ MC('I’m playing ___.','basketball',['karate','homework','TV'],'We play sports with a ball: football, basketball.',EM('🏀')),
+ TF('“I think it’s true” and “I think it’s false” are from the True or False Action Game.',true,'Run to the T or the F when your teacher does the action!',EM('✅❌')),
+ ...REP(3,()=>{const T=[['I’m doing karate.','🥋'],['I’m playing football.','⚽'],['I’m playing basketball.','🏀']];const[w,e]=pick(T);return LP(w,e,T.concat([['I’m watching TV.','📺']]))}),
+ LW('What are you doing?',['What are you eating?','Where are you going?','How are you?']),
+ LW('I’m doing karate.',['I’m playing football.','I’m doing my homework.','I’m eating snacks.'])]},
+
+{id:'u3words',g:3,tag:'p. 24–25',name:'Words in Action: Things We Do',sub:'watching TV, eating snacks, doing my homework…',ex:'🎮',qs:()=>[
+ ...REP(5,lpFrom(DOING)),
+ ...REP(3,()=>{const[w,e]=pick(DOING);return MC(`What are you doing? ${e}`,`I’m ${w}.`,shuf(DOING.filter(x=>x[0]!==w)).slice(0,3).map(x=>`I’m ${x[0]}.`),`${e} I’m ${w}.`,EM(e))}),
+ MC('Sports with a ball use:','playing',['doing','eating','watching'],'I’m playing football. Sports with a ball.',EM('⚽')),
+ MC('Sports without a ball use:','doing',['playing','eating','watching'],'I’m doing karate. Sports without a ball.',EM('🥋')),
+ MC('Which word ends in -ing?','speaking',['speak','talk','jump'],'-ing: ring, wing, speaking, doing, watching, eating, playing.'),
+ MC('My sister is playing. We say:','She’s playing.',['He’s playing.','I’m playing.','It’s playing.'],'Sister → She’s.',EM('👧'))]},
+
+{id:'u3phon',g:3,tag:'p. 26–27',name:'Phonics: T and D, tr and dr',sub:'tiger, tomato, telephone / door, doll, duck',ex:'🐯',qs:()=>[
+ ...REP(5,startQ(TD,'t','d')),
+ ...REP(2,lpFrom(TD)),
+ ...REP(3,clusterQ(C2)),
+ TF('Advice Time: Do what’s right.',true,'Do what’s right. ✅',EM('✅')),
+ MC('Where is it? You find it. You say:','Here it is. I found it!',['Where is it?','Speak up!','Lucky you!'],'“Where is it?” → “Here it is. I found it!”',EM('🔍'))]},
+
+/* ===== Unit 4 ===== */
+{id:'u4talk',g:4,tag:'p. 28–29',name:'Talk Time: Look! It’s a snake!',sub:'long / short, beautiful / ugly, sn and sh',ex:'🐍',qs:()=>[
+ MC('Look! It’s a snake! It’s short! — No, it’s ___!','long',['short','ugly','small'],'“It’s short!” — “No, it’s long!”',EM('🐍')),
+ MC('Look! It’s a plastic bag! It’s beautiful! — No, it’s ___!','ugly',['beautiful','long','big'],'A plastic bag in nature is ugly.',EM('🛍️')),
+ MC('Look at the ___ flower.','beautiful',['ugly','noisy','weak'],'Look at the beautiful flower. 🌸',EM('🌸')),
+ ...REP(3,lpFrom(NATURE)),
+ ...REP(3,clusterQ(C4)),
+ MC('Show me the ___ake!','sn',['sh','sl','st'],'Show me the snake! 🐍',EM('🐍')),
+ TF('Advice Time: Nature is your home; look after it.',true,'Nature is your home; look after it. 🌍',EM('🌍💚'))]},
+
+{id:'u4chant',g:4,tag:'p. 30–31',name:'Chant: I Love the Mountains',sub:'Months and seasons, plural sounds /s/ /z/ /ɪz/',ex:'🍂',qs:()=>[
+ MC('I love the mountains, I love the rolling ___.','hills',['cats','dresses','snakes'],'I love the mountains, I love the rolling hills.',EM('⛰️')),
+ MC('I love the campfire when all the ___ are out.','stars',['flowers','hills','cats'],'…when all the stars are out. ⭐',EM('🔥⭐')),
+ MC('I love the flowers, I love the ___.','daffodils',['mountains','campfire','sky'],'I love the flowers, I love the daffodils. 🌼',EM('🌼')),
+ ...REP(4,seasonQ),
+ ...REP(3,pluralQ),
+ OR('Put the seasons in the chant order:',[['🍂','fall'],['❄️','winter'],['🌸','spring'],['☀️','summer']],'Back to school, it’s fall… winter’s here… it’s spring… summer’s here!')]},
+
+{id:'u4words',g:4,tag:'p. 32–33',name:'Words in Action: Opposites',sub:'long / short, big / small, quiet / noisy, weak / strong',ex:'🐘',qs:()=>[
+ ...REP(6,oppQ),
+ MC('It’s big. It’s gray. What is it?','an elephant',['a mouse','a cat','a flower'],'It’s big and gray: an elephant. 🐘',EM('🐘')),
+ MC('A mouse is ___.','small',['big','strong','noisy'],'A mouse is small. 🐭',EM('🐭')),
+ MC('A lion is ___.','strong',['weak','quiet','small'],'A lion is strong.',EM('🦁')),
+ MC('A library is ___.','quiet',['noisy','long','strong'],'We are quiet in the library. 🤫',EM('📚🤫')),
+ MC('A party is ___.','noisy',['quiet','short','weak'],'A party is noisy. 🎉',EM('🎉')),
+ MC('A giraffe’s neck is ___.','long',['short','small','weak'],'A giraffe has a long neck.',EM('🦒'))]},
+
+{id:'u4phon',g:4,tag:'p. 34–35',name:'Phonics: C and G, gr cr gl cl',sub:'cat, cake, cap / goat, gorilla, girl',ex:'🐐',qs:()=>[
+ ...REP(5,startQ(CG,'c','g')),
+ ...REP(2,lpFrom(CG)),
+ ...REP(4,clusterQ(C3)),
+ OR('Make a word: b, a, g',[['','b'],['','a'],['','g']],'b, b – a, a – g, g: bag!')]},
+
+/* ===== Unit 5 ===== */
+{id:'u5talk',g:5,tag:'p. 36–37',name:'Talk Time: This is my friend',sub:'Where’s…? He can’t come. Let’s…! Good morning!',ex:'🤝',qs:()=>[
+ MC('“This is my friend, Omar.” You say:','Nice to meet you, Omar!',['Good-bye, Omar!','It’s mine.','Speaking.'],'“This is my friend, Omar.” → “Nice to meet you, Omar!” → “Nice to meet you, too!”',EM('🤝')),
+ MC('“Where’s Jake?”','He can’t come. He’s helping his brother.',['He’s fine.','It’s Jake’s.','He’s wearing a hat.'],'“Where’s Jake?” → “He can’t come. He’s helping his brother.”',EM('👦❓')),
+ MC('Ready? Let’s ___ to the new computer store!','go',['goes','going','went'],'Ready? Let’s go to the new computer store! 💻',EM('💻🏬')),
+ MC('It’s morning. You say:','Good morning!',['Good evening!','Goodnight!','Good afternoon!'],'It’s morning. Good morning! 🌅',EM('🌅')),
+ MC('It’s afternoon. You say:','Good afternoon!',['Good morning!','Goodnight!','Good evening!'],'It’s afternoon. Good afternoon! 🌤️',EM('🌤️')),
+ MC('It’s evening. You say:','Good evening!',['Good morning!','Good afternoon!','Hello, morning!'],'It’s evening. Good evening! 🌆',EM('🌆')),
+ MC('It’s bedtime. You say:','Goodnight!',['Good morning!','Good afternoon!','Let’s go to school!'],'Goodnight! Goodnight to you! 🌙',EM('🌙')),
+ ...REP(3,()=>{const T=[['Let’s go to school!','🏫'],['Let’s have lunch!','🍽️'],['Let’s watch TV!','📺'],['Let’s go to bed!','🛏️']];const[w,e]=pick(T);return Math.random()<.5?LP(w,e,T):MC(`${e} Let’s …`,w,T.filter(x=>x[0]!==w).map(x=>x[0]),w,EM(e))}),
+ OR('Put the day in order:',[['🌅','Good morning!'],['🌤️','Good afternoon!'],['🌆','Good evening!'],['🌙','Goodnight!']],'morning → afternoon → evening → night.')]},
+
+{id:'u5chant',g:5,tag:'p. 38–39',name:'Chant: We’re Playing, We’re Cycling',sub:'he’s / she’s / we’re / they’re, Yes / No questions',ex:'🚴',qs:()=>[
+ MC('Our friends are here and laughing. They’re ___; they’re cycling.','jumping',['sleeping','sitting','eating'],'They’re jumping; they’re cycling, as happy as can be!',EM('🤸🚴')),
+ MC('There’s Omar, ___ walking.','he’s',['she’s','they’re','we’re'],'Omar is a boy: he’s walking.',EM('🚶')),
+ MC('Noura is talking. We say:','She’s talking.',['He’s talking.','They’re talking.','We’re talking.'],'Noura is a girl: She’s talking.',EM('👧💬')),
+ MC('Jim and Ken are playing. We say:','They’re playing.',['He’s playing.','She’s playing.','I’m playing.'],'Two people → They’re playing.',EM('👦👦')),
+ MC('You and I are walking. We say:','We’re walking.',['They’re walking.','He’s walking.','She’s walking.'],'You and I = we: We’re walking.',EM('🚶🚶')),
+ MC('Is he playing? (No)','No, he isn’t.',['Yes, he is.','No, she isn’t.','Yes, they are.'],'Is he playing? No, he isn’t.',EM('🙅')),
+ MC('Is he watching TV? (Yes)','Yes, he is.',['No, he isn’t.','Yes, she is.','Yes, I am.'],'Is he watching TV? Yes, he is.',EM('📺')),
+ MC('Where is he? 🏠','He’s at home.',['He’s at school.','He’s in the classroom.','He’s cycling.'],'Where is he? He’s at home.',EM('🏠')),
+ MC('We’re not playing; they’re not ___.','cycling',['cycle','cycles','cycled'],'We’re not playing; they’re not cycling.'),
+ TF('Advice Time: Help a friend in need.',true,'Help a friend in need. 🤝',EM('🤝')),
+ LW('Are you playing?',['Are they cycling?','We’re not playing.','Is he walking?'])]},
+
+{id:'u5words',g:5,tag:'p. 40–41',name:'Words in Action: Tastes',sub:'sweet, sour, salty, hot, cold, tasty',ex:'🍋',qs:()=>[
+ ...REP(6,tasteQ),
+ MC('It’s cold. It’s a fruit. It’s yellow. It’s sour. What is it?','a lemon',['an apple','ice cream','chips'],'Yellow and sour: a lemon! 🍋',EM('🍋')),
+ MC('“That’s right! Do you want one?” You don’t like lemons. You say:','No, thanks. I don’t like lemons.',['Yes, please! I love lemons.','It’s mine.','Speaking.'],'No, thanks. I don’t like lemons. I like oranges.',EM('🍋🙅')),
+ MC('Chips are salty, and they’re ___!','tasty',['sour','cold','weak'],'Chips are salty, and they’re tasty! Let’s eat!',EM('🍟')),
+ MC('Is it sweet or sour? 🍎','sweet',['sour','salty','cold'],'Apples are sweet.',EM('🍎')),
+ MC('Ice cream is cold. Rice is ___.','hot',['cold','sour','salty'],'Ice cream is cold, rice is hot.',EM('🍦🍚'))]},
+
+{id:'u5phon',g:5,tag:'p. 42–43',name:'Phonics: -s endings, have, Whose…?',sub:'Do you have…? and / but, Noura’s',ex:'🎒',qs:()=>[
+ ...REP(3,pluralQ),
+ MC('Do you have apples? (Yes)','Yes, I do.',['No, I don’t.','Yes, I am.','Yes, he is.'],'Do you have apples? Yes, I do.',EM('🍎')),
+ MC('Do you have sandwiches? (No)','No, I don’t.',['Yes, I do.','No, I’m not.','No, he isn’t.'],'Do you have sandwiches? No, I don’t.',EM('🥪')),
+ MC('She has sandwiches ___ orange juice.','and',['but','or','so'],'She has sandwiches and orange juice. (two things she has)',EM('🥪🧃')),
+ MC('She has orange juice ___ she doesn’t have apples.','but',['and','or','so'],'She has orange juice but she doesn’t have apples.',EM('🧃🚫🍎')),
+ MC('Whose hat is that? It belongs to Noura. Maybe it’s ___.','Noura’s',['Noura','Nouras','Noura is'],'Maybe it’s Noura’s.',EM('👒')),
+ MC('We don’t know whose hat it is. We say:','Let’s ask her!',['Speaking.','Lucky you!','Good-bye.'],'Whose hat is that? Let’s ask her!'),
+ TF('Books, notebooks, a poster and pens are school things.',true,'School things: books, notebooks, a poster, pens. Food: apples, sandwiches, orange juice, carrots.',EM('📚✏️')),
+ TF('Carrots are school things.',false,'Carrots are food. 🥕',EM('🥕'))]},
+
+/* ===== Phonics Practice ===== */
+{id:'abc',g:6,tag:'p. 44–45',name:'The Alphabet: A to Z',sub:'Aa apple, Bb bear, Cc cow…',ex:'🔤',qs:()=>[...REP(6,firstLetterQ),...REP(5,lpFrom(ABC.slice(0)))]},
+{id:'spell',g:6,tag:'p. 45–49',name:'Spell the Words',sub:'Unscramble the letters and write the words',ex:'✍️',qs:gen(spellQ,12)},
+{id:'vowels',g:6,tag:'p. 50–51',name:'Vowels a e i o u',sub:'apple / apron, ink / ice cream, tap / tape…',ex:'☂️',qs:()=>[
+ MC('We call it “a”, but say ___.','apple',['apron','eleven','open'],'We call it ‘a’, but say apple. (short a)',EM('🍎')),
+ MC('We call it “a”, so we say ___.','apron',['apple','ink','umbrella'],'We call it ‘a’, so we say apron. (long a)'),
+ MC('We call it “e”, but we say ___.','elephant',['eleven','ice cream','open'],'short e: elephant. 🐘',EM('🐘')),
+ MC('We call it “e”, so we say ___.','eleven',['elephant','umbrella','ink'],'long e: eleven. 11'),
+ MC('We call it “i”, but we say ___.','ink',['ice cream','apron','open'],'short i: ink.',EM('🖋️')),
+ MC('We call it “i”, so we say ___.','ice cream',['ink','orange','apple'],'long i: ice cream. 🍦',EM('🍦')),
+ MC('We call it “o”, but we say ___.','orange',['open','uniform','eleven'],'short o: orange. 🍊',EM('🍊')),
+ MC('We call it “o”, so we say ___.','open',['orange','umbrella','ink'],'long o: open.'),
+ MC('We call it “u”, but we say ___.','umbrella',['uniform','apron','eleven'],'short u: umbrella. ☂️',EM('☂️')),
+ MC('We call it “u”, so we say ___.','uniform',['umbrella','orange','ink'],'long u: uniform.'),
+ MC('Which word is right for the picture? 🐍','snake',['snak','sack','shake'],'s-n-a-k-e: snake (a_e).',EM('🐍')),
+ MC('Which word is right for the picture? 🎂','cake',['Kate','cate','kake'],'c-a-k-e: cake.',EM('🎂')),
+ MC('Which word is right for the picture? 📏','line',['nil','Nile','Lyn'],'l-i-n-e: line (i_e).',EM('📏'))]},
+
+/* ===== Challenge ===== */
+{id:'mix',g:7,name:'Challenge: All Lessons',sub:'Ten questions from the whole book',ex:'🏆',qs:null}
+];
+
+
+/* ---------- storage ---------- */
+const KEY='abtal-english-v1';
+let store={total:0,best:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(freqs,dur){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;freqs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);t+=dur*.8})}catch(e){}}
+
+/* ---------- speech ---------- */
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let auto=true;try{auto=localStorage.getItem('abtal-english-auto')!=='0'}catch(e){}
+let voice=null;
+function pickVoice(){if(!TTS)return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en[-_]US$/i.test(v.lang))||vs.find(v=>/^en[-_]GB$/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
+const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h==null?'':h);d.querySelectorAll('svg,.play-btn').forEach(x=>x.remove());return d.textContent.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu,' ').replace(/_{2,}/g,' blank ').replace(/\s+/g,' ').trim()};
+function stopSpeak(){if(TTS)try{speechSynthesis.cancel()}catch(e){}}
+function speak(text,queue,rate){
+  if(!TTS||!text)return;
+  try{if(!queue)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;u.rate=rate||.85;u.pitch=1.05;speechSynthesis.speak(u);
+  }catch(e){}
+}
+const ORDN=['One','Two','Three','Four'];
+function questionText(p){
+  const parts=[plain(p.q)];
+  if(p.listen){parts.push(p.say);return parts.join(' ... ')}
+  const sh=plain(p.show);if(sh)parts.push(sh);
+  if(p.t==='or')parts.push('Put these in order: '+p.bank.map(i=>plain(p.items[i][1])).join(', ')+'.');
+  else if(p.t==='tf')parts.push('True or false?');
+  else{const cs=p.choices.map(plain);if(cs.every(Boolean))parts.push('The choices are: '+cs.map((c,i)=>`${ORDN[i]}: ${c}`).join('. ')+'.')}
+  return parts.join('. ').replace(/([:?!.,])\s*\./g,'$1').replace(/\.\s*\./g,'.');
+}
+function updateAuto(){const b=$('autoBtn');b.classList.toggle('on',auto);b.setAttribute('aria-pressed',auto);b.textContent=auto?'🔊 Auto read':'🔇 Auto read'}
+$('autoBtn').addEventListener('click',()=>{auto=!auto;try{localStorage.setItem('abtal-english-auto',auto?'1':'0')}catch(e){}updateAuto();if(auto&&S&&S.p&&!S.done)speak(questionText(S.p));else stopSpeak()});
+function noVoice(){const n=$('voiceNote');n.innerHTML='Reading aloud does not work inside this page. Open the app in Chrome or Safari:<br><b>mafia3001.github.io/abtal/english</b>';n.hidden=false}
+$('readBtn').addEventListener('click',()=>{if(!TTS){noVoice();return}if(!S||!S.p)return;pickVoice();$('voiceNote').hidden=!!voice||!speechSynthesis.getVoices().length;speak(questionText(S.p))});
+$('promptBox').addEventListener('click',e=>{const b=e.target.closest('.play-btn');if(!b)return;if(!TTS){noVoice();return}pickVoice();speak(b.dataset.say,false,.75)});
+if(!TTS){$('autoBtn').hidden=true}
+updateAuto();
+
+/* ---------- home ---------- */
+let S=null;
+function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+function renderHome(){
+  $('totalPts').textContent=ar(store.total);
+  let openG=0;try{const v=localStorage.getItem('abtal-english-open');if(v!=null)openG=+v}catch(e){}
+  $('levels').innerHTML=GROUPS.map((g,gi)=>{const ls=LEVELS.filter(l=>l.g===gi);
+    return `<details class="chap" data-g="${gi}" ${gi===openG?'open':''}><summary><span class="ico em">${g.e}</span><span class="tt"><h2>${g.n}</h2><small>${g.u} — ${ls.length} ${ls.length===1?'lesson':'lessons'}</small></span></summary><div class="levels">`+ls.map(l=>{
+      const b=store.best[l.id];
+      return `<button class="lvl" type="button" data-id="${l.id}"><h3>${l.name}${l.tag?`<span class="tag">${l.tag}</span>`:''}</h3><span class="ex em">${l.ex}</span><small>${l.sub}${b!=null?` · <span class="best">Best: ${b}</span>`:''}</small></button>`}).join('')+'</div></details>'}).join('');
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b){const lv=LEVELS.find(l=>l.id===b.dataset.id);try{localStorage.setItem('abtal-english-open',lv.g)}catch(_){}start(lv)}});
+
+/* ---------- round ---------- */
+function poolOf(lv){
+  if(lv.id==='mix')return LEVELS.filter(l=>l.qs).flatMap(l=>shuf(l.qs()).slice(0,3));
+  return lv.qs();
+}
+function start(lv){
+  const pool=shuf(poolOf(lv));const N=Math.min(MAXQ,pool.length);
+  S={lv,qs:pool.slice(0,N),N,i:0,pts:0,correct:0,streak:0,done:false};
+  show('play');next();
+}
+function prep(p){
+  if(p.t==='tf'){p.choices=['True ✅','False ❌'];p.ci=p.a?0:1}
+  else if(p.t==='mc'){const w=shuf([...new Set(p.wrong.filter(x=>x!==p.ans))]).slice(0,3);const all=shuf([p.ans,...w]);p.choices=all;p.ci=all.indexOf(p.ans)}
+  else{p.bank=shuf(p.items.map((_,i)=>i));if(p.bank.every((x,i)=>x===i)&&p.items.length>1)p.bank.reverse();p.sel=[]}
+  if(p.listen&&!TTS){p.q=p.q.replace(/^Listen(\.| and)/,m=>m==='Listen.'?'Read.':'Read and');p.show=`<div class="stmt">${p.say}</div>`}
+}
+function next(){
+  if(S.i>=S.N)return finish();
+  const p=S.qs[S.i];prep(p);S.p=p;S.done=false;
+  $('progFill').style.width=(S.i/S.N*100)+'%';
+  $('progTxt').textContent='Question '+(S.i+1)+' of '+S.N;
+  $('roundPts').textContent=ar(S.pts);
+  $('taskTitle').innerHTML=p.q;
+  $('promptBox').innerHTML=p.show||'';$('promptBox').hidden=!p.show;
+  $('fb').hidden=true;$('explainBox').hidden=true;$('nextArea').hidden=true;
+  $('checkArea').hidden=p.t!=='or';
+  drawAnswer();
+  if(auto)speak(questionText(p));
+}
+const itemHTML=it=>`<span class="em">${it[0]}</span><span>${it[1]}</span>`;
+function drawAnswer(marks){
+  const p=S.p,box=$('answerBox');
+  if(p.t==='or'){
+    const slots=p.items.map((_,k)=>{const idx=p.sel[k];const m=marks?(p.sel[k]===k?'ok':'no'):'';
+      return idx==null?`<div class="slot"><span class="n num">${k+1}</span></div>`:`<button type="button" class="slot filled ${m}" data-s="${k}" ${S.done?'disabled':''}><span class="n num">${k+1}</span>${itemHTML(p.items[idx])}</button>`}).join('');
+    const bank=p.bank.map(i=>`<button type="button" class="chip" data-b="${i}" ${p.sel.includes(i)||S.done?'disabled':''}>${itemHTML(p.items[i])}</button>`).join('');
+    box.innerHTML=`<div class="slots" id="slots">${slots}</div><div class="bank">${bank}</div>`;
+    $('checkBtn').disabled=p.sel.length<p.items.length||S.done;
+  }else{
+    const two=p.choices.every(c=>c.replace(/<[^>]*>/g,'').length<=14);
+    box.innerHTML=`<div class="choices ${two?'two':''}">${p.choices.map((c,i)=>`<button type="button" class="choice ${marks?(i===p.ci?'ok':(i===marks.pick?'no':'')):''}" data-ch="${i}" ${S.done?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }
+}
+$('answerBox').addEventListener('click',e=>{
+  if(!S||S.done)return;const p=S.p;
+  const c=e.target.closest('.choice');if(c){answerChoice(+c.dataset.ch);return}
+  const b=e.target.closest('.chip');if(b){p.sel.push(+b.dataset.b);drawAnswer();return}
+  const s=e.target.closest('.slot[data-s]');if(s){p.sel.splice(+s.dataset.s,1);drawAnswer()}
+});
+function answerChoice(i){
+  const p=S.p;S.done=true;drawAnswer({pick:i});
+  finish1(i===p.ci,p.choices[p.ci]);
+}
+$('checkBtn').addEventListener('click',()=>{
+  if(!S||S.done)return;const p=S.p;if(p.sel.length<p.items.length)return;
+  S.done=true;drawAnswer(true);
+  finish1(p.sel.every((x,k)=>x===k),null);
+});
+
+/* ---------- scoring ---------- */
+function finish1(right,ansText){
+  const p=S.p,card=$('taskCard');card.classList.remove('pop','shake');void card.offsetWidth;
+  $('checkArea').hidden=true;
+  if(right){
+    let gain=10,msg=pick(['Well done! That’s right.','Great job! You’re an English hero.','Excellent! Keep going.','Correct! Nice work.']);
+    S.streak++;S.correct++;
+    if(S.streak%3===0){gain+=5;msg+=` · ${S.streak} in a row: +5 bonus`}
+    S.pts+=gain;store.total+=gain;save();$('roundPts').textContent=ar(S.pts);
+    const f=$('fb');f.className='fb good';f.innerHTML=`${msg} <b class="num">+${gain}</b><small>${p.why||''}</small>`;f.hidden=false;
+    card.classList.add('pop');tone([660,880],.12);
+    $('nextArea').hidden=false;
+    if(auto)setTimeout(()=>speak('Correct! '+plain(p.why)),250);
+  }else{
+    S.streak=0;
+    const f=$('fb');f.className='fb bad';f.innerHTML=ansText?`The right answer is: <b>${ansText}</b>`:'The right order is in the box below.';f.hidden=false;
+    card.classList.add('shake');tone([300,220],.16);
+    openExplain();
+    const said=ansText?(plain(ansText)||p.word||''):'';
+    if(auto)setTimeout(()=>speak((ansText?'The right answer is: '+said+'. ':'The right order is: '+p.items.map(it=>plain(it[1])).join(', ')+'. ')+plain(p.why)),250);
+  }
+  S.i++;
+}
+function openExplain(){
+  const p=S.p;let vis='';
+  if(p.t==='or')vis=`<div class="seqrow">${p.items.map((it,k)=>`<div class="it">${itemHTML(it)}</div>${k<p.items.length-1?'<span class="arr">→</span>':''}`).join('')}</div>`;
+  else if(p.show&&p.t==='mc'&&!p.listen)vis=p.show;
+  $('explainBox').innerHTML=`<div class="explain"><h2>💡 Let’s learn</h2><p class="why">${p.why||''}</p>${vis}</div>`;
+  $('explainBox').hidden=false;$('nextArea').hidden=false;
+  setTimeout(()=>$('explainBox').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+$('nextBtn').addEventListener('click',()=>{stopSpeak();next()});
+
+/* ---------- finish ---------- */
+function finish(){
+  const c=S.correct,N=S.N;
+  store.best[S.lv.id]=Math.max(store.best[S.lv.id]||0,c);save();
+  const r=c/N,stars=c===N?3:r>=.8?2:r>=.5?1:0;
+  $('resTitle').textContent=stars===3?'Excellent! Full marks':stars===2?'Great work!':stars===1?'Well done, keep practicing':'Let’s practice more';
+  $('resStars').innerHTML=[0,1,2].map(i=>STAR.replace('class="star"',`class="${i<stars?'star':'off'}"`)).join('');
+  $('resCorrect').textContent=c+' of '+N;
+  $('resPts').textContent=ar(S.pts);
+  $('resMsg').textContent=`Your total points: ${store.total}`;
+  tone(stars>=2?[523,659,784,1046]:[523,659],.14);
+  show('result');
+}
+$('againBtn').onclick=()=>start(S.lv);
+$('homeBtn').onclick=()=>{stopSpeak();renderHome();show('home')};
+$('backBtn').onclick=()=>{stopSpeak();renderHome();show('home')};
+window.__T=()=>S;
+renderHome();
+})();
+</script>
+</body>
+</html>

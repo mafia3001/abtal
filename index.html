@@ -12,6 +12,7 @@
   --bg:#EEF5F3; --surface:#FFFFFF; --surface-2:#F5F9F8; --ink:#172B2E; --muted:#576C70; --line:#C9DBD9;
   --math:#2D63D6; --math-soft:#DFE8FB; --math-border:#9EB9F2;
   --sci:#1B8F6A; --sci-soft:#D6F0E4; --sci-border:#8FD4BA;
+  --eng:#5B46C9; --eng-soft:#E6E1FA; --eng-border:#B3A8EE;
   --gold:#F2A900; --gold-soft:#FFF3CC;
   --shadow:0 4px 0 rgba(23,43,46,.10);
   --f-display:"Baloo Bhaijaan 2","Noto Sans Arabic","Dubai",system-ui,sans-serif;
@@ -21,6 +22,7 @@
   --bg:#0F1B1E; --surface:#17262B; --surface-2:#122024; --ink:#E7F2F4; --muted:#9AB1B6; --line:#2B4248;
   --math:#7AA3FF; --math-soft:#1B2C4D; --math-border:#385694;
   --sci:#4FD1A0; --sci-soft:#173B2E; --sci-border:#2B6B54;
+  --eng:#A99BFF; --eng-soft:#2A2550; --eng-border:#514896;
   --gold:#FFCB3D; --gold-soft:#3B3213;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
 }}
@@ -28,6 +30,7 @@
   --bg:#0F1B1E; --surface:#17262B; --surface-2:#122024; --ink:#E7F2F4; --muted:#9AB1B6; --line:#2B4248;
   --math:#7AA3FF; --math-soft:#1B2C4D; --math-border:#385694;
   --sci:#4FD1A0; --sci-soft:#173B2E; --sci-border:#2B6B54;
+  --eng:#A99BFF; --eng-soft:#2A2550; --eng-border:#514896;
   --gold:#FFCB3D; --gold-soft:#3B3213;
   --shadow:0 4px 0 rgba(0,0,0,.38); color-scheme:dark;
 }
@@ -115,6 +118,9 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
 .subject-card.sci{border-color:var(--sci-border)}
 .subject-card.sci:hover{border-color:var(--sci)}
 .subject-card.sci:focus-visible{outline-color:var(--sci)}
+.subject-card.eng{border-color:var(--eng-border)}
+.subject-card.eng:hover{border-color:var(--eng)}
+.subject-card.eng:focus-visible{outline-color:var(--eng)}
 
 .card-top{display:flex;align-items:center;gap:14px}
 .subject-ico{
@@ -126,11 +132,13 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
 }
 .math .subject-ico{background:var(--math-soft)}
 .sci .subject-ico{background:var(--sci-soft)}
+.eng .subject-ico{background:var(--eng-soft)}
 
 .subject-info{flex:1;min-width:0}
 .subject-info h2{font-size:1.45rem;font-weight:800}
 .math .subject-info h2{color:var(--math)}
 .sci .subject-info h2{color:var(--sci)}
+.eng .subject-info h2{color:var(--eng)}
 .subject-info p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 
 .card-foot{
@@ -173,6 +181,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
 }
 .math .cta{background:var(--math)}
 .sci .cta{background:var(--sci)}
+.eng .cta{background:var(--eng)}
 
 .foot{
   color:var(--muted);
@@ -195,9 +204,9 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
   <header class="bar">
     <div class="brand">
       <h1>أبطال الصف الثاني</h1>
-      <p>الرياضيات والعلوم · تعلّم والعب واجمع النجوم</p>
+      <p>الرياضيات والعلوم والإنجليزي · تعلّم والعب واجمع النجوم</p>
     </div>
-    <div class="points" title="مجموع نقاط المادتين">
+    <div class="points" title="مجموع نقاط كل المواد">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
       <span id="allPts" class="num">٠</span>
     </div>
@@ -251,9 +260,28 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
         <span class="cta">ابدأ العلوم ←</span>
       </div>
     </a>
+    <a class="subject-card eng" href="./english/">
+      <div class="card-top">
+        <div class="subject-ico em" aria-hidden="true">🔤</div>
+        <div class="subject-info">
+          <h2>أبطال الإنجليزي <bdi dir="ltr" style="font-size:.8em">English Heroes</bdi></h2>
+          <p>اللغة الإنجليزية، كتاب <bdi dir="ltr">We Can! 2</bdi>: التحية والمشاعر والملابس والأفعال والطبيعة والأصوات، مع الاستماع والقراءة الصوتية.</p>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="meta">
+          <span class="pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
+            <span id="engPts" class="num">٠</span> نقطة
+          </span>
+          <span id="engDone"></span>
+        </div>
+        <span class="cta">ابدأ الإنجليزي ←</span>
+      </div>
+    </a>
   </main>
 
-  <p class="foot">بوابة أبطال الصف الثاني الابتدائي · يمكنك التنقّل بين المادتين في أي وقت.</p>
+  <p class="foot">بوابة أبطال الصف الثاني الابتدائي · يمكنك التنقّل بين المواد في أي وقت.</p>
 </div>
 
 <script>
@@ -270,7 +298,11 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance
   function renderStats(){
     const m=readStore('abtal-math-v1');
     const s=readStore('abtal-science-v1');
-    document.getElementById('allPts').textContent=ar(m.total+s.total);
+    const e=readStore('abtal-english-v1');
+    document.getElementById('allPts').textContent=ar(m.total+s.total+e.total);
+    document.getElementById('engPts').textContent=ar(e.total);
+    const eCount=Object.keys(e.best).length;
+    document.getElementById('engDone').textContent=eCount?`أنجزت ${ar(eCount)} ${eCount===1?'درس':'دروس'}`:'';
     document.getElementById('mathPts').textContent=ar(m.total);
     document.getElementById('sciPts').textContent=ar(s.total);
     const mCount=Object.keys(m.best).length;
