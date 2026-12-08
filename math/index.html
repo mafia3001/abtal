@@ -237,6 +237,10 @@ details.chap>.levels{padding:0 10px 12px}
 .shake{animation:shake .35s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}.prog-fill{transition:none}}
+.lenpick{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.lenpick b{font-family:var(--f-display);font-size:1.05rem}
+.lenpick button{min-width:50px;min-height:44px;padding:0 6px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.lenpick button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .foot{color:var(--muted);font-size:.8rem;text-align:center}
 </style>
 </head>
@@ -255,8 +259,9 @@ details.chap>.levels{padding:0 10px 12px}
         </div>
       </div>
       <div class="idea"><b>كيف ألعب؟</b><p>اختر درسًا، ثم اكتب الناتج في المربعات بالضغط على الأرقام. كل إجابة صحيحة تعطيك نقاطًا، وإذا أخطأت أشرح لك الطريقة خطوة بخطوة.</p></div>
+      <div class="lenpick" id="lenPick" role="group" aria-label="عدد المسائل"><b>عدد المسائل:</b><button type="button" data-n="10">١٠</button><button type="button" data-n="15">١٥</button><button type="button" data-n="20">٢٠</button></div>
       <div class="levels" id="levels"></div>
-      <p class="foot">في كل جولة ١٠ مسائل.<br>لكل إجابة صحيحة ١٠ نقاط، ومكافأة ٥ نقاط عند ٣ إجابات صحيحة متتالية.</p>
+      <p class="foot">اختر عدد المسائل في كل جولة: ١٠ أو ١٥ أو ٢٠.<br>لكل إجابة صحيحة ١٠ نقاط، ومكافأة ٥ نقاط عند ٣ إجابات صحيحة متتالية.</p>
     </div>
   </section>
 
@@ -311,7 +316,6 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
 const MINUS='−';
 const STAR='<svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>';
-const ROUND=10;
 
 /* ---------- number words and small renderers ---------- */
 const ONES=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
@@ -372,6 +376,44 @@ function bagHTML(counts){const balls=[];counts.forEach(([c,n])=>{for(let i=0;i<n
 
 /* ---------- problem generators ---------- */
 const G={
+  /* نموذج اختبار: أسئلة بأسلوب اختبارات نهاية الفصل (صح/خطأ واختيار من متعدد) */
+  exam(){
+    const TFc=['صحيحة ✓','خاطئة ✗'];
+    const tf=(k,stmt,ok,why)=>({type:'choice',m:'exam',key:'ex'+k,title:'ضع ✓ أمام العبارة الصحيحة و ✗ أمام الخاطئة',show:`<p class="story">${stmt}</p>`,choices:TFc,correct:ok?0:1,why});
+    const mc=(k,q,ans,wrong,why)=>{const w=[...new Set(wrong.map(String))].filter(x=>x!==String(ans)).slice(0,3);const all=[String(ans),...w].sort(()=>Math.random()-.5);
+      return{type:'choice',m:'exam',key:'ex'+k,title:'اختر الإجابة الصحيحة',show:`<p class="story">${q}</p>`,choices:all,correct:all.indexOf(String(ans)),why}};
+    const T=[
+      ()=>{const t=rnd(1,9),o=rnd(1,9);const tens=Math.random()<.5;return tf('pv'+t+o+tens,`في العدد ${ar(t*10+o)} الرقم ${ar(tens?t:o)} في منزلة العشرات.`,tens,`في ${ar(t*10+o)}: الرقم ${ar(t)} في منزلة العشرات، والرقم ${ar(o)} في منزلة الآحاد.`)},
+      ()=>{const t=rnd(2,9),o=rnd(1,9);if(t===o)return null;const n=t*10+o,ok=Math.random()<.5,w=ok?numWords(n):numWords(o*10+t);return tf('nw'+n+ok,`العدد ${ar(n)} يُكتب بالكلمات «${w}».`,ok,`${ar(n)} = ${numWords(n)}.`)},
+      ()=>{const t=rnd(2,9),o=rnd(1,9);if(t===o)return null;return mc('to'+t+o,`كم يساوي ${ar(o)} آحاد و ${ar(t)} عشرات؟`,ar(t*10+o),[ar(o*10+t),ar(t+o),ar(t*10)],`${ar(t)} عشرات = ${ar(t*10)}، و ${ar(o)} آحاد، فالعدد ${ar(t*10+o)}.`)},
+      ()=>{const a=rnd(2,9),b=rnd(2,9),c=a+b,ok=Math.random()<.5;return tf('rf'+a+b+ok,`إذا كان ${ar(a)} + ${ar(b)} = ${ar(c)} فإن ${ar(c)} − ${ar(b)} = ${ar(ok?a:a+1)}.`,ok,`الحقائق المترابطة: ${ar(a)} + ${ar(b)} = ${ar(c)}، إذن ${ar(c)} − ${ar(b)} = ${ar(a)}.`)},
+      ()=>{const a=rnd(2,8);return mc('dh'+a,`حقيقة جمع العدد ونفسه التي تساعدني على إيجاد ${ar(a)} + ${ar(a+1)} هي:`,`${ar(a)} + ${ar(a)} = ${ar(2*a)}`,[`${ar(a+2)} + ${ar(a+2)} = ${ar(2*a+4)}`,`${ar(a-1)} + ${ar(a-1)} = ${ar(2*a-2)}`,`${ar(a)} + ${ar(1)} = ${ar(a+1)}`],`${ar(a)} + ${ar(a+1)} = ${ar(a)} + ${ar(a)} + ${ar(1)} = ${ar(2*a+1)}.`)},
+      ()=>{const a=rnd(2,19),b=rnd(2,9);return tf('ta'+a+b,`${ar(a)} + ${ar(b)} = ${ar(b)} + ${ar(a)}`,true,'تغيير ترتيب العددين في الجمع لا يغيّر الناتج (خاصية الإبدال).')},
+      ()=>{let n;do{n=rnd(11,89)}while(n%10===5||n%10===0);const r=Math.round(n/10)*10;return mc('rd'+n,`تقريب العدد ${ar(n)} إلى أقرب عشرة هو:`,ar(r),[ar(r===Math.floor(n/10)*10?r+10:r-10),ar(n),ar(Math.floor(n/10))],`${ar(n)} أقرب إلى ${ar(r)}${n%10<5?' لأن آحاده أقل من ٥':' لأن آحاده ٥ أو أكثر'}.`)},
+      ()=>{const a=rnd(11,44),b=rnd(11,44);if(a%10===5||b%10===5)return null;const ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,ok=Math.random()<.5;return tf('es'+a+b+ok,`تقدير ناتج ${ar(a)} + ${ar(b)} بالتقريب إلى أقرب عشرة هو ${ar(ra)} + ${ar(rb)} = ${ar(ok?ra+rb:ra+rb+10)}.`,ok,`${ar(a)} ← ${ar(ra)}، و ${ar(b)} ← ${ar(rb)}، و ${ar(ra)} + ${ar(rb)} = ${ar(ra+rb)}.`)},
+      ()=>{const k=pick([2,5,10]),s=k*rnd(1,4);return mc('pr'+k+s,`ما قاعدة النمط: ${[0,1,2,3].map(i=>ar(s+i*k)).join('، ')}؟`,`إضافة ${ar(k)}`,[2,5,10,1].filter(x=>x!==k).map(x=>`إضافة ${ar(x)}`),`كل عدد يزيد ${ar(k)} على العدد الذي قبله.`)},
+      ()=>{const a=rnd(2,9),b=rnd(2,9);return mc('ma'+a+b,`ما العدد المفقود؟ ${ar(a)} + ☐ = ${ar(a+b)}`,ar(b),[ar(b+1),ar(b-1),ar(a+b)],`${ar(a+b)} − ${ar(a)} = ${ar(b)}، إذن ${ar(a)} + ${ar(b)} = ${ar(a+b)}.`)},
+      ()=>{const a=rnd(21,98),b=rnd(11,a-5);const need=(a%10)<(b%10);const ok=Math.random()<.5;return tf('rg'+a+b+ok,`عند حل المسألة ${ar(a)} − ${ar(b)} ${ok===need?'نحتاج':'لا نحتاج'} إلى إعادة تجميع.`,ok===need?true:false,need?`آحاد ${ar(a)} (${ar(a%10)}) أقل من آحاد ${ar(b)} (${ar(b%10)})، فنحتاج إلى إعادة التجميع.`:`آحاد ${ar(a)} (${ar(a%10)}) ليست أقل من ${ar(b%10)}، فلا نحتاج إلى إعادة التجميع.`)},
+      ()=>{const t=rnd(2,9);const ok=Math.random()<.5;return tf('tm'+t+ok,`العدد ${ar(t*10)} يعني ${ar(t)} ${ok?'عشرات':'آحاد'}.`,ok,`${ar(t*10)} = ${ar(t)} عشرات و ${ar(0)} آحاد.`)},
+      ()=>{const n=rnd(3,9);return mc('sk'+n,`عند هند ${ar(n)} أزواج من الجوارب، وعند وفاء العدد نفسه. فكم زوجًا عندهما؟`,ar(2*n),[ar(n),ar(2*n+1),ar(2*n-1)],`${ar(n)} + ${ar(n)} = ${ar(2*n)} (جمع العدد ونفسه).`)},
+      ()=>{const b=pick([['زرقاء','حمراء'],['حمراء','خضراء'],['صفراء','زرقاء']]),same=Math.random()<.5;return mc('ch'+b[0]+same,`في كيس كرات ${b[0]} فقط. سحب كرة ${same?b[0]:b[1]} حدث:`,same?'أكيد':'مستحيل',['أكيد','مستحيل','أكثر إمكانية','أقل إمكانية'],same?'كل الكرات من هذا اللون، فسحبها أكيد.':'لا توجد كرة من هذا اللون، فسحبها مستحيل.')},
+      ()=>{const a=rnd(9,19),b=rnd(2,a-2);return mc('df'+a+b,`شاهد مهند ${ar(a)} عصفورًا، وشاهد فيصل ${ar(b)}. كم عصفورًا شاهد مهند أكثر من فيصل؟`,ar(a-b),[ar(a+b),ar(a-b+1),ar(a-b-1)],`أطرح: ${ar(a)} − ${ar(b)} = ${ar(a-b)}.`)},
+      ()=>{const a=rnd(2,9),ok=Math.random()<.5;return tf('zz'+a+ok,`${ar(a)} − ${ar(a)} = ${ar(ok?0:a)}`,ok,'عندما أطرح العدد من نفسه يكون الناتج صفرًا.')},
+      ()=>{const a=rnd(3,9);return mc('ds'+a,`حقيقة جمع العدد ونفسه ${ar(a)} + ${ar(a)} = ${ar(2*a)} تساعدني على إيجاد ${ar(2*a)} − ${ar(a)} = ☐`,ar(a),[ar(2*a),ar(a+1),ar(a-1)],`${ar(a)} + ${ar(a)} = ${ar(2*a)}، إذن ${ar(2*a)} − ${ar(a)} = ${ar(a)}.`)},
+      ()=>{const c=pick([['حمراء','صفراء'],['زرقاء','خضراء'],['برتقالية','صفراء']]),x=rnd(5,9),y=rnd(1,x-2),more=Math.random()<.5;return mc('ml'+x+y+more+c[0],`في كيس ${ar(x)} مكعبات ${c[0]} و ${ar(y)} مكعبات ${c[1]}. سحب مكعب ${more?c[0]:c[1]}:`,more?'أكثر إمكانية':'أقل إمكانية',['أكثر إمكانية','أقل إمكانية','مستحيل','أكيد'],`عدد المكعبات ال${c[0]} (${ar(x)}) أكثر من ال${c[1]} (${ar(y)}).`)},
+      ()=>{const n=rnd(11,87);return mc('bt'+n,`العدد الواقع بين ${ar(n-1)} و ${ar(n+1)} هو:`,ar(n),[ar(n+2),ar(n-2),ar(n+10)],`${ar(n-1)}، ${ar(n)}، ${ar(n+1)}.`)},
+      ()=>{const t=rnd(1,9),o=rnd(1,9);if(t===o)return null;const n=t*10+o;return mc('vd'+n,`القيمة المنزلية للرقم ${ar(t)} في العدد ${ar(n)} هي:`,ar(t*10),[ar(t),ar(t+o),ar(o)],`الرقم ${ar(t)} في منزلة العشرات، فقيمته ${ar(t*10)}.`)},
+      ()=>{const w=pick([['مع منال','ريالًا','أعطت أختها','ريالات','فكم ريالًا بقي معها؟'],['لدى فيصل','ريالًا','اشترى دفترًا بـ','ريالات','فكم ريالًا بقي معه؟'],['رسمت إلهام','وردة','لوّنت باللون الأصفر','منها','فكم وردة لوّنت باللون الأحمر؟']]),a=rnd(11,18),b=rnd(3,9);return mc('wp'+w[0]+a+b,`${w[0]} ${ar(a)} ${w[1]}، ${w[2]} ${ar(b)} ${w[3]}، ${w[4]}`,ar(a-b),[ar(a+b),ar(a-b+1),ar(a-b-1)],`أطرح: ${ar(a)} − ${ar(b)} = ${ar(a-b)}.`)},
+      ()=>{const g=rnd(11,39),l=rnd(5,20);return mc('rv'+g+l,`وزّع المعلم ${ar(g)} نظارة سباحة، وبقي معه ${ar(l)}. كم نظارة كانت معه قبل التوزيع؟`,ar(g+l),[ar(g-l),ar(g+l+10),ar(g)],`أحلّ المسألة عكسيًا: ${ar(g)} + ${ar(l)} = ${ar(g+l)}.`)},
+      ()=>tf('st',`عند طرح عددين نبدأ دائمًا بمنزلة العشرات.`,false,'نبدأ دائمًا بمنزلة الآحاد، ثم العشرات.'),
+      ()=>tf('inv',`الجمع والطرح عمليتان عكسيتان.`,true,'الطرح عكس الجمع: ٧ + ٥ = ١٢ و ١٢ − ٥ = ٧.'),
+      ()=>{const a=rnd(11,19),b=rnd(2,9);return tf('rs'+a+b,`في الجملة العددية ${ar(a)} − ${ar(b)} = ${ar(a-b)}، العدد ${ar(a-b)} هو الناتج.`,true,'العدد بعد إشارة = هو ناتج الطرح.')},
+      ()=>{const a=rnd(2,6),b=rnd(2,8-a);return mc('tt'+a+b,`ناتج جمع ${ar(a*10)} + ${ar(b*10)} يساوي:`,ar((a+b)*10),[ar(a+b),ar((a+b)*10+10),ar((a+b)*10-10)],`${ar(a)} عشرات + ${ar(b)} عشرات = ${ar(a+b)} عشرات = ${ar((a+b)*10)}.`)},
+      ()=>{const xs=[];while(xs.length<3){const v=rnd(5,95);if(!xs.includes(v))xs.push(v)}const s=xs.slice().sort((x,y)=>x-y);const sq=a=>a.map(ar).join('، ');return mc('or'+xs.join('-'),`رتّب الأعداد من الأصغر إلى الأكبر: ${sq(xs)}`,sq(s),[sq(s.slice().reverse()),sq([s[1],s[0],s[2]]),sq([s[0],s[2],s[1]])],`الأصغر ${ar(s[0])}، ثم ${ar(s[1])}، ثم الأكبر ${ar(s[2])}.`)}
+    ];
+    let q=null;while(!q)q=pick(T)();return q;
+  },
+
   add0(){for(;;){const a=rnd(10,89),b=Math.random()<.5?rnd(1,9):rnd(10,89);if(a%10+b%10<10&&a+b<100)return{op:'+',nums:[a,b]}}},
   add1(){for(;;){const a=rnd(11,89),b=rnd(2,9);if(a%10+b>=10&&a+b<100)return{op:'+',nums:[a,b]}}},
   add2(){for(;;){const a=rnd(11,79),b=rnd(11,79);if(a%10&&b%10&&a%10+b%10>=10&&a+b<100)return{op:'+',nums:[a,b]}}},
@@ -584,6 +626,7 @@ const LEVELS=[
   {id:'chk',g:5,kind:'add',tag:'٦-٨',name:'التحقق من صحة ناتج الطرح',sub:'أجمع الناتج مع العدد المطروح',ex:'٢٦ + ١٧',helpers:true},
   {id:'estSub',g:5,kind:'sub',tag:'٦-٩',name:'تقدير ناتج الطرح',sub:'أقرّب كل عدد إلى أقرب عشرة ثم أطرح',ex:'٦٤ − ١٨',helpers:false,hint:'آحاد ١ إلى ٤: أقرّب إلى أدنى. آحاد ٥ إلى ٩: أقرّب إلى أعلى.'},
 
+  {id:'exam',g:6,kind:'num',name:'نموذج اختبار نهاية الفصل',sub:'أسئلة صح أو خطأ واختيار من متعدد بأسلوب الاختبار',ex:'✓ ✗',helpers:false,hint:'اقرأ العبارة جيدًا، ثم اختر.'},
   {id:'mix',g:6,kind:'mix',name:'تحدّي: كل الدروس',sub:'مسائل منوّعة من كل الفصول',ex:'؟',helpers:true},
 ];
 function gen(lv){
@@ -617,6 +660,16 @@ function tone(freqs,dur){try{ac=ac||new (window.AudioContext||window.webkitAudio
 let S=null;
 function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
 
+/* ---------- round length (10 / 15 / 20) ---------- */
+const LENS=[10,15,20];
+let LEN=10;try{const v=+localStorage.getItem('abtal-math-len');if(LENS.includes(v))LEN=v}catch(e){}
+function paintLen(){document.querySelectorAll('#lenPick button').forEach(b=>{const on=+b.dataset.n===LEN;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+$('lenPick').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;LEN=+b.dataset.n;try{localStorage.setItem('abtal-math-len',LEN)}catch(_){}paintLen()});
+paintLen();
+store.bestOf=store.bestOf||{};
+function saveBest(id,c,N){const b=store.best[id],o=store.bestOf[id]||10;if(b==null||c/N>b/o||(c/N===b/o&&N>o)){store.best[id]=c;store.bestOf[id]=N}save()}
+const bestTxt=id=>{const b=store.best[id];return b==null?'':ar(b)+' من '+ar(store.bestOf[id]||10)};
+
 /* ---------- home ---------- */
 function renderHome(){
   $('totalPts').textContent=ar(store.total);
@@ -626,28 +679,29 @@ function renderHome(){
     return `<button class="lvl ${l.kind}" type="button" data-id="${l.id}">
       <h3>${l.name}${l.tag?`<span class="tag">درس <bdi dir="ltr">${l.tag}</bdi></span>`:''}</h3>
       <span class="ex">${l.ex}</span>
-      <small>${l.sub}${b!=null?` · <span class="best">أفضل نتيجة: ${ar(b)} من ${ar(ROUND)}</span>`:''}</small>
+      <small>${l.sub}${b!=null?` · <span class="best">أفضل نتيجة: ${bestTxt(l.id)}</span>`:''}</small>
     </button>`}).join('')+'</div></details>'}).join('');
 }
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b){const lv=LEVELS.find(l=>l.id===b.dataset.id);try{localStorage.setItem('abtal-open',lv.g)}catch(_){}start(lv)}});
 
 /* ---------- round ---------- */
 function start(lv){
-  S={lv,i:0,pts:0,correct:0,streak:0,seen:new Set()};
+  S={lv,N:LEN,i:0,pts:0,correct:0,streak:0,seen:new Set()};
   show('play');next();
 }
 function next(){
-  if(S.i>=ROUND)return finish();
+  if(S.i>=S.N)return finish();
   let p,key,tries=0;
-  do{p=gen(S.lv);key=p.key||((p.m||'')+p.op+p.nums.join(','));tries++}while(S.seen.has(key)&&tries<30);
+  do{p=gen(S.lv);key=p.key||((p.m||'')+p.op+p.nums.join(','));tries++}while(S.seen.has(key)&&tries<60);
+  if(S.seen.has(key))S.seen.clear();
   S.seen.add(key);
   p.sol=solve(p);
   p.helpers=p.src.helpers;
   S.p=p;S.vals={};S.marks={};S.done=false;
   S.order=p.type==='num'?['t','o']:p.type==='choice'?[]:p.op==='+'?(p.helpers?['o','c','t']:['o','t']):(p.helpers?['rt','ro','o','t']:['o','t']);
   S.active=S.order[0];
-  $('progFill').style.width=(S.i/ROUND*100)+'%';
-  $('progTxt').textContent='السؤال '+ar(S.i+1)+' من '+ar(ROUND);
+  $('progFill').style.width=(S.i/S.N*100)+'%';
+  $('progTxt').textContent='السؤال '+ar(S.i+1)+' من '+ar(S.N);
   $('roundPts').textContent=ar(S.pts);
   const word=p.op==='+'?'الجمع':'الطرح';
   $('promptBox').innerHTML=p.show||'';$('promptBox').hidden=!p.show;
@@ -817,6 +871,7 @@ const tensWord=t=>t===1?'عشرة':t===2?'عشرتان':'عشرات';
 const numTbl=(n,hl=null)=>({vals:{t:Math.floor(n/10),o:n%10},hl});
 const counters=(nums,op)=>op==='+'&&nums.every(n=>n<=12)?`<div class="blocks">${nums.map(n=>`<div class="grp">${cubes(n)}</div>`).join('<span class="op">+</span>')}</div>`:'';
 const SPECIAL={
+  exam(p){return[{title:'لنتعلّم',text:p.why,eq:'',blocks:'',tbl:{vals:{}}}]},
   story(p){const x=p.sx,ans=p.answer,op=x.op==='+'?'+':MINUS;const eqs=`${x.nums.map(ar).join(` ${op} `)} = ${ar(ans)}`;const out=[];
     let txt=`المطلوب: ${x.need}.`;
     if(x.back==='add')txt+=' زاد العدد ثم أصبح كما في النهاية، فأعكس العملية: أطرح ما أُضيف.';
@@ -1065,11 +1120,11 @@ function drawExplain(){
 /* ---------- finish ---------- */
 function finish(){
   const lv=S.lv,c=S.correct;
-  store.best[lv.id]=Math.max(store.best[lv.id]||0,c);save();
-  const stars=c===ROUND?3:c>=8?2:c>=5?1:0;
+  const N=S.N;saveBest(lv.id,c,N);
+  const r=c/N,stars=c===N?3:r>=.8?2:r>=.5?1:0;
   $('resTitle').textContent=stars===3?'ممتاز! علامة كاملة':stars===2?'عمل رائع!':stars===1?'أحسنت، واصل التدريب':'لنتدرّب أكثر';
   $('resStars').innerHTML=[0,1,2].map(i=>STAR.replace('class="star"',`class="${i<stars?'star':'off'}"`)).join('');
-  $('resCorrect').textContent=ar(c)+' من '+ar(ROUND);
+  $('resCorrect').textContent=ar(c)+' من '+ar(S.N);
   $('resPts').textContent=ar(S.pts);
   $('resMsg').textContent=`مجموع نقاطك الكلي: ${ar(store.total)}`;
   tone(stars>=2?[523,659,784,1046]:[523,659],.14);

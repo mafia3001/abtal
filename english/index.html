@@ -82,6 +82,10 @@ details.chap>.levels{padding:0 10px 12px}
 .lvl .ex{grid-row:1 / span 2;grid-column:2;font-size:1.9rem;background:var(--surface);border-radius:12px;padding:4px 10px}
 .lvl .tag{display:inline-block;margin-inline-start:6px;font-size:.74rem;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:0 8px;vertical-align:middle;white-space:nowrap}
 .best{font-size:.82rem;color:var(--good);font-weight:600}
+.lenpick{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.lenpick b{font-family:var(--f-display);font-size:1.05rem}
+.lenpick button{min-width:50px;min-height:44px;padding:0 6px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.lenpick button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .foot{color:var(--muted);font-size:.8rem;text-align:center}
 
 .prog{display:flex;align-items:center;gap:10px}
@@ -172,8 +176,9 @@ details.chap>.levels{padding:0 10px 12px}
         </div>
       </div>
       <div class="idea"><b>How do I play?</b><p>Open a unit, choose a lesson and answer the questions. Press 🔊 to hear the words. Every right answer gives you points. If you make a mistake, I explain the answer.</p></div>
+      <div class="lenpick" id="lenPick" role="group" aria-label="Questions per round"><b>Questions:</b><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button></div>
       <div class="levels" id="levels"></div>
-      <p class="foot">Up to 10 questions in each round.<br>10 points for every right answer, and a 5-point bonus for 3 right answers in a row.</p>
+      <p class="foot">Choose 10, 15 or 20 questions for each round.<br>10 points for every right answer, and a 5-point bonus for 3 right answers in a row.</p>
     </div>
   </section>
 
@@ -530,6 +535,563 @@ const LEVELS=[
 ];
 
 
+/* ---------- extra questions (book + workbook pages), added to each lesson ---------- */
+const FILL=(s,ans,wrong,why,show)=>MC(s,ans,wrong,why||s.replace(/_{3}/,ans),show);
+const X={
+intro:()=>[
+ MC('Your friend says: “Let’s do it again.” It means:','One more time.',['Good-bye.','Stop!','Make pairs.'],'“Let’s do it again. One more time.”',EM('🔁')),
+ MC('The game is over. The teacher says:','Let’s finish.',['Let’s start!','Make pairs.','Are you ready?'],'“Let’s finish.”',EM('🏁')),
+ MC('The teacher asks: “Are you ready?” You say:','Yes!',['Good-bye.','Watch me.','Make pairs.'],'“Are you ready?” — “Yes!”',EM('🙋')),
+ MC('At the end of class the teacher says: “You were ___!”','great',['ready','hungry','first'],'“You were great! Good-bye.”',EM('🌟')),
+ MC('Good ___. Welcome to class.','morning',['night','bye','job'],'“Good morning. Welcome to class.”',EM('🌅')),
+ MC('Which one do we say at the start of class?','Good morning.',['Good-bye.','Let’s finish.','You were great!'],'We start with “Good morning.”'),
+ MC('Which one do we say at the end of class?','Good-bye.',['Good morning.','Let’s start!','Are you ready?'],'We end with “Good-bye.”'),
+ TF('“Make pairs.” means work with a partner.',true,'Make pairs = find a partner. 👫',EM('👫')),
+ TF('“Watch me.” means close your eyes.',false,'“Watch me.” means look at me. 👀',EM('👀')),
+ TF('“Wow! Good job!” means you did well.',true,'Good job! 🌟',EM('🌟')),
+ TF('We say “Good-bye.” at the start of class.',false,'At the start we say “Good morning.”',EM('🌅')),
+ LW('Make pairs.',['Watch me.','Good idea!','Let’s finish.']),
+ LW('Please listen to me.',['Please look at me.','Let’s play a game.','Are you ready?']),
+ LW('Let’s play a game.',['Let’s do it again.','Let’s finish.','Let’s start!'])],
+u1talk:()=>[
+ MC('Your teacher says: “Hello!” You say:','Hello!',['Good-bye!','I’m third.','It’s mine.'],'“Hello!” → “Hello!”',EM('👋')),
+ FILL('I’m great, ___. And you?','thanks',['please','sorry','welcome'],'I’m great, thanks. And you?'),
+ FILL('It’s nice to ___ you.','meet',['eat','see you','meat'],'It’s nice to meet you.'),
+ FILL('How ___ you?','are',['is','am','do'],'How are you?'),
+ MC('You are number 1 in the line. You say:','I’m first.',['I’m second.','I’m fifth.','I’m tenth.'],'Number 1 → first.',EM('🥇')),
+ MC('You are number 3 in the line. You say:','I’m third.',['I’m first.','I’m fourth.','I’m sixth.'],'Number 3 → third.',EM('🥉')),
+ MC('Which comes after “fourth”?','fifth',['third','sixth','first'],'third, fourth, fifth.'),
+ MC('Which comes before “tenth”?','ninth',['eighth','eleventh','seventh'],'eighth, ninth, tenth.'),
+ MC('e is the ___ letter of the alphabet.','fifth',['fourth','sixth','third'],'a b c d e: e is the fifth letter.'),
+ MC('h is the ___ letter of the alphabet.','eighth',['seventh','ninth','sixth'],'a b c d e f g h: h is the eighth letter.'),
+ TF('“first, second, third” is the right order.',true,'first, second, third, fourth, fifth.',EM('🥇🥈🥉')),
+ TF('“sixth” comes after “seventh”.',false,'sixth, then seventh.',EM('6️⃣7️⃣')),
+ OR('Put the words in order:',[['6️⃣','sixth'],['7️⃣','seventh'],['8️⃣','eighth'],['9️⃣','ninth'],['🔟','tenth']],'sixth, seventh, eighth, ninth, tenth.')],
+u1chant:()=>[
+ FILL('If you’re happy and you know it, ___ your fingers.','snap',['clap','stamp','nod'],'Snap your fingers. 🫰'),
+ FILL('If you’re happy and you know it, ___ your chest.','thump',['snap','nod','stamp'],'Thump your chest.'),
+ FILL('If you’re happy and you ___ it, clap your hands.','know',['show','no','see'],'If you’re happy and you know it…'),
+ FILL('Then your face will surely ___ it.','show',['know','clap','stamp'],'Then your face will surely show it.'),
+ MC('What do you do with your hands?','clap',['stamp','nod','thump'],'Clap your hands. 👏',EM('👏')),
+ MC('What do you do with your foot?','stamp',['clap','snap','nod'],'Stamp your foot. 🦶',EM('🦶')),
+ MC('Which word starts with cl?','clap',['cap','lap','tap'],'c + l = cl: clap, clock.',EM('👏')),
+ MC('Take away the l from “clock”. What word do you get?','cock?',['cap','lock','sock'],'') ,
+ MC('Take away the c from “clock”. What word do you get?','lock',['clap','cap','sock'],'clock − c = lock. 🔒',EM('🔒')),
+ MC('Take away the l from “clap”. What word do you get?','cap',['lap','tap','clock'],'clap − l = cap. 🧢',EM('🧢')),
+ TF('“cap” and “clap” sound the same.',false,'cap has c; clap has cl.',EM('🧢👏')),
+ LW('Clap your hands.',['Snap your fingers.','Stamp your foot.','Nod your head.']),
+ LW('Nod your head.',['Thump your chest.','Clap your hands.','Stamp your foot.'])].filter(q=>q.why),
+u1words:()=>[
+ MC('Unscramble: l o c d','cold',['clod','lock','old'],'l o c d → cold. 🥶'),
+ MC('Unscramble: r n h g u y','hungry',['thirsty','hurry','sleepy'],'r n h g u y → hungry. 🍽️'),
+ MC('Unscramble: y e e l p s','sleepy',['scared','sleep','hungry'],'y e e l p s → sleepy. 😴'),
+ MC('Unscramble: o t h','hot',['hat','cold','top'],'o t h → hot. 🥵'),
+ MC('It’s a sunny summer day. What’s the matter?','I’m hot.',['I’m cold.','I’m scared.','I’m sleepy.'],'Sun → hot. 🥵',EM('☀️')),
+ MC('You see a big snake. What’s the matter?','I’m scared.',['I’m thirsty.','I’m hungry.','I’m hot.'],'Snake → scared. 😨',EM('🐍')),
+ MC('“What’s the matter?” — “I’m ___.” 🥤','thirsty',['hungry','cold','sleepy'],'🥤 I’m thirsty.'),
+ FILL('What’s the ___?','matter',['time','name','color'],'What’s the matter?'),
+ TF('“I’m sleepy.” means I want to go to bed.',true,'Sleepy → bed. 😴',EM('😴')),
+ TF('“I’m hungry.” means I want water.',false,'Hungry → food. Thirsty → water.',EM('🍽️')),
+ TF('“I’m cold.” — Put on a sweater!',true,'Cold → sweater. 🥶',EM('🥶')),
+ LW('I’m thirsty.',['I’m hungry.','I’m sleepy.','I’m scared.']),
+ LW('What’s the matter?',['What’s your name?','What are you doing?','Whose hat is this?'])],
+u1phon:()=>[
+ MC('Write the missing letter: c _ p 🧢','a',['i','e','o'],'c-a-p: cap.',EM('🧢')),
+ MC('Write the missing letter: p _ n 📌','i',['a','e','u'],'p-i-n: pin.',EM('📌')),
+ MC('Write the missing letters: _ _ ron','i … i?',['ap','in','ir'],''),
+ MC('Which word has a long a, like cape?','face',['cat','hat','apple'],'a_e: cape, tape, face, vase.',EM('🙂')),
+ MC('Which word has a short a, like cap?','hat',['cake','vase','face'],'a: cap, tap, hat, cat.',EM('🎩')),
+ MC('Which word has a long i, like pine?','time',['Tim','pin','ink'],'i_e: pine, time.',EM('⏰')),
+ MC('Which word has a short i, like pin?','Tim',['time','pine','iron'],'i: pin, Tim, ink.'),
+ MC('Take away the e from “cape”. What word do you get?','cap',['cop','cup','cape'],'cape − e = cap.'),
+ MC('Take away the e from “time”. What word do you get?','Tim',['tim e','tame','Tom'],'time − e = Tim.'),
+ MC('Which word starts like “apple”?','apron?',['ant?','cat','ink'],''),
+ MC('a_e: c _ k e 🎂','a',['i','o','u'],'c-a-k-e: cake.',EM('🎂')),
+ MC('a_e: v _ s e 🏺','a',['i','o','e'],'v-a-s-e: vase.',EM('🏺')),
+ MC('A kind word is a form of ___.','charity',['candy','cake','color'],'A kind word is a form of charity.'),
+ LW('cape',['cap','tape','tap']),
+ LW('pine',['pin','time','Tim'])].filter(q=>q.why),
+u2talk:()=>[
+ MC('Whose hat is this? It’s not my hat. It’s not ___.','mine',['my','me','I'],'It’s not my hat. It’s not mine.'),
+ MC('Your friend says: “I like your jacket.” You say:','Thank you.',['It’s not mine.','I’m hungry.','Speaking.'],'“I like your jacket.” → “Thank you.”',EM('🧥')),
+ MC('Your friend says: “I like your T-shirt.” You say:','Thank you.',['You’re welcome.','Good-bye.','I’m first.'],'“I like your T-shirt.” → “Thank you.”',EM('👕')),
+ FILL('I ___ your hat!','like',['likes','am','is'],'I like your hat!'),
+ FILL('___ hat is this?','Whose',['Who','What','White'],'Whose hat is this?'),
+ FILL('It’s my hat. It’s ___.','mine',['my','me','you'],'It’s my hat = It’s mine.'),
+ FILL('Thank you. — You’re ___.','welcome',['mine','fine','great'],'Thank you. — You’re welcome.'),
+ MC('“Whose cheese is this?” The mouse says:','It’s mine.',['It’s not mine.','Thank you.','I’m cold.'],'A mouse likes cheese! 🐭🧀',EM('🐭🧀')),
+ MC('“Whose acorn is this?” The squirrel says:','It’s mine.',['It’s not mine.','Hello.','I’m sleepy.'],'Squirrels like acorns! 🐿️🌰',EM('🐿️🌰')),
+ TF('“It’s mine.” means it is my thing.',true,'It’s my hat = It’s mine.',EM('👒🙋')),
+ TF('“It’s not mine.” means it is my thing.',false,'It’s not mine = It’s not my thing.',EM('👒🤷')),
+ MC('Which word starts with wh?','white',['hat','we','house'],'who, whose, what, white.'),
+ LW('It’s not mine.',['It’s mine.','It’s my hat.','It’s nine.']),
+ LW('You’re welcome.',['Thank you.','I like your hat!','It’s mine.']),
+ OR('Put the talk in order:',[['🤩','Wow! I like your hat!'],['🙏','Thank you.']],'“I like your hat!” → “Thank you.”')].filter(q=>q.why),
+u2chant:()=>[
+ FILL('Green, green, green, green. Who is ___ green today?','wearing',['wear','wears','green'],'Who is wearing green today?'),
+ FILL('Look at me, and you will ___.','see',['me','green','she'],'Look at me, and you will see…'),
+ MC('He is wearing a ___ T-shirt. 👕🟡','yellow',['blue','red','green'],'He is wearing a yellow T-shirt.',EM('👕🟡')),
+ MC('His cap is ___. 🧢🔴','red',['green','black','white'],'His cap is red.',EM('🧢🔴')),
+ MC('He is wearing a ___ jacket. 🧥🟤','brown',['pink','purple','green'],'He is wearing a brown jacket.',EM('🧥🟤')),
+ MC('He is wearing ___ pants. 👖🔵','blue',['red','yellow','pink'],'He is wearing blue pants.',EM('👖🔵')),
+ MC('What color is the grass?','green',['blue','red','pink'],'The grass is green. 🌿',EM('🌿')),
+ MC('Who’s = ?','Who is',['Whose','Who are','Who has'],'Who’s = Who is.'),
+ MC('Which color word is it? 🩷','pink',['purple','red','white'],'🩷 pink'),
+ TF('“Who’s wearing white?” means “Who is wearing white?”',true,'Who’s = Who is.',EM('⚪')),
+ TF('The grass is blue.',false,'The grass is green. It’s great!',EM('🌿')),
+ LW('Who is wearing green?',['Who is wearing red?','What is green?','Whose is green?']),
+ LW('The grass is green.',['The grass is great.','The glass is green.','The cap is green.'])].filter(q=>q.why),
+u2words:()=>[
+ MC('Which one do you wear on your head?','a cap',['jeans','shoes','a skirt'],'We wear a cap or a hat on our head. 🧢'),
+ MC('Which one do you wear on your legs?','jeans',['a cap','sunglasses','a blouse'],'Jeans 👖.'),
+ MC('It’s cold. What do you wear?','a sweater',['sunglasses','sandals','a T-shirt'],'Cold → a sweater or a jacket.',EM('🥶')),
+ MC('It’s sunny. What do you wear on your eyes?','sunglasses',['a sweater','shoes','jeans'],'Sunny → sunglasses. 🕶️',EM('☀️')),
+ MC('Write the missing letters: sw _ _ ter','ea',['ee','ai','oa'],'s-w-e-a-t-e-r: sweater.'),
+ MC('Write the missing letters: sk _ rt','i',['a','e','o'],'s-k-i-r-t: skirt.'),
+ MC('Write the missing letters: _ lasses 👓','g',['c','b','d'],'g-l-a-s-s-e-s: glasses.',EM('👓')),
+ FILL('I’m wearing a cap ___ jeans today.','and',['but','or','the'],'I’m wearing a cap and jeans today.'),
+ FILL('My friend is ___ a jacket today.','wearing',['wear','wears','we'],'My friend is wearing a jacket today.'),
+ TF('We wear shoes on our feet.',true,'Shoes 👟 go on our feet.',EM('👟')),
+ TF('We wear sunglasses on our feet.',false,'Sunglasses go on our eyes. 🕶️',EM('🕶️')),
+ LW('I’m wearing a jacket today.',['I’m wearing a hat today.','I like your jacket.','It’s a jacket.']),
+ LW('a sweater',['a skirt','a blouse','a T-shirt'])],
+u2phon:()=>[
+ MC('Write the missing letter: _ ear 🐻','b',['p','d','t'],'b-ear: bear.',EM('🐻')),
+ MC('Write the missing letter: _ anda 🐼','p',['b','d','t'],'p-anda: panda.',EM('🐼')),
+ MC('Write the missing letter: _ arrot 🦜','p',['b','c','g'],'p-arrot: parrot.',EM('🦜')),
+ MC('Write the missing letter: _ ed 🛏️','b',['p','t','d'],'b-ed: bed.',EM('🛏️')),
+ MC('Write the missing letter: _ en 🖊️','p',['b','t','d'],'p-en: pen.',EM('🖊️')),
+ MC('Which word starts with b?','banana',['panda','pen','pizza'],'b: bear, banana, bed, box.',EM('🍌')),
+ MC('Which word starts with p?','pizza',['box','bed','banana'],'p: parrot, pen, panda, pizza.',EM('🍕')),
+ MC('Which word starts with bl?','black',['plane','plate','back'],'bl: blue, black.',EM('⚫')),
+ MC('Which word starts with pl?','plane',['blue','black','lane'],'pl: plane, plate.',EM('✈️')),
+ FILL('The plate is ___.','blue',['black','plane','plate'],'The plate is blue. 🍽️🔵'),
+ TF('“box” starts with b.',true,'b-ox: box. 📦',EM('📦')),
+ TF('“pizza” starts with b.',false,'pizza starts with p. 🍕',EM('🍕')),
+ LW('plate',['plane','blue','black']),
+ MC('Dress ___.','neatly',['quickly','loud','happy'],'Advice Time: Dress neatly.')],
+u3talk:()=>[
+ FILL('Hello. Can I ___ to Joe?','speak',['speaking','eat','see'],'Hello. Can I speak to Joe?'),
+ FILL('What are you ___?','doing',['do','does','did'],'What are you doing?'),
+ FILL('I’m doing my ___.','homework',['TV','football','snacks'],'I’m doing my homework. 📝'),
+ FILL('What’s your dad doing? He’s ___ TV.','watching',['doing','eating','playing'],'He’s watching TV. 📺'),
+ MC('The phone call ends. You say:','Good-bye.',['Speaking.','Hello.','Lucky you!'],'“Good-bye.” — “Bye.”',EM('☎️👋')),
+ MC('“What are you doing?” You have nothing to do. You say:','I’m doing nothing!',['I’m eating snacks.','Speaking.','Lucky you!'],'“I’m doing nothing!”'),
+ MC('Which word has ph like f?','photo',['pen','hat','top'],'ph says f: phone, photo, phonics, elephant.',EM('📷')),
+ MC('ele___ant 🐘','ph',['f','p','b'],'e-l-e-ph-a-n-t: elephant.',EM('🐘')),
+ MC('___one 📱','ph',['f','p','h'],'ph-o-n-e: phone.',EM('📱')),
+ TF('In “phone”, ph says f.',true,'ph = f: phone. 📱',EM('📱')),
+ TF('“Speaking.” means “I am the person you want.”',true,'“Can I speak to Joe?” — Joe: “Speaking.”',EM('☎️')),
+ TF('“Lucky you!” is what you say when you answer the phone.',false,'We answer: “Hello.” “Lucky you!” is for good news.',EM('🍿')),
+ LW('Can I speak to Joe?',['Can I see Joe?','Speaking.','What are you doing?']),
+ LW('Speak up!',['Speaking.','Lucky you!','Good-bye.']),
+ LW('He’s watching TV.',['She’s watching TV.','I’m watching TV.','He’s doing karate.'])],
+u3chant:()=>[
+ FILL('I’m doing karate, and how about ___?','you',['me','I','he'],'…and how about you?'),
+ MC('Match the words: doing ___','karate',['football','TV','snacks'],'doing karate / doing homework.'),
+ MC('Match the words: watching ___','TV',['karate','football','homework'],'watching TV. 📺'),
+ MC('Match the words: playing ___','football',['karate','homework','TV'],'playing football. ⚽'),
+ MC('“I’m playing football.” Your friend IS playing football. You say:','True!',['False!','Speaking.','Good-bye.'],'It’s true! ✅',EM('⚽')),
+ MC('“I’m doing karate.” Your friend is playing computer games. You say:','False!',['True!','Lucky you!','Thank you.'],'It’s false! ❌',EM('🎮')),
+ MC('What are you doing? 🎮','I’m playing computer games.',['I’m doing karate.','I’m watching TV.','I’m doing my homework.'],'🎮 I’m playing computer games.',EM('🎮')),
+ TF('We say “doing karate”.',true,'Karate has no ball: doing karate.',EM('🥋')),
+ TF('We say “doing football”.',false,'Football has a ball: playing football.',EM('⚽')),
+ OR('Put the chant in order:',[['❓','What are you doing?'],['🥋','I’m doing karate,'],['🫵','and how about you?']],'What are you doing? I’m doing karate, and how about you?'),
+ LW('I’m playing football.',['I’m playing basketball.','I’m doing karate.','I’m watching TV.']),
+ LW('And how about you?',['How are you?','Who are you?','And you?'])],
+u3words:()=>[
+ FILL('I’m ___ snacks.','eating',['doing','playing','watching'],'I’m eating snacks. 🍿'),
+ FILL('I’m ___ my homework.','doing',['playing','eating','watching'],'I’m doing my homework. 📝'),
+ FILL('I’m ___ computer games.','playing',['doing','eating','watching'],'I’m playing computer games. 🎮'),
+ FILL('I’m ___ TV.','watching',['eating','doing','playing'],'I’m watching TV. 📺'),
+ MC('Which word ends with -ing like “ring”?','wing',['win','wig','wind'],'ring, wing.'),
+ MC('Which one is a sport with a ball?','football',['karate','homework','TV'],'Football has a ball: playing football.'),
+ MC('Which one is a sport without a ball?','karate',['football','basketball','computer games'],'Karate has no ball: doing karate.'),
+ MC('My brother is doing karate. We say:','He’s doing karate.',['She’s doing karate.','I’m doing karate.','They’re doing karate.'],'Brother → He’s.',EM('👦🥋')),
+ TF('“I’m watching TV.” 📺',true,'📺 watching TV.',EM('📺')),
+ TF('“I’m eating snacks.” 📝',false,'📝 is homework: I’m doing my homework.',EM('📝')),
+ LW('I’m doing my homework.',['I’m doing karate.','I’m eating snacks.','I’m watching TV.']),
+ LW('I’m playing computer games.',['I’m playing football.','I’m watching TV.','I’m doing my homework.'])].filter(q=>q.why),
+u3phon:()=>[
+ MC('Write the missing letter: _ iger 🐯','t',['d','p','b'],'t-iger: tiger.',EM('🐯')),
+ MC('Write the missing letter: _ oor 🚪','d',['t','b','p'],'d-oor: door.',EM('🚪')),
+ MC('Write the missing letter: _ omato 🍅','t',['d','p','g'],'t-omato: tomato.',EM('🍅')),
+ MC('Write the missing letter: _ oll 🪆','d',['t','b','g'],'d-oll: doll.',EM('🪆')),
+ MC('Write the missing letter: _ uck 🦆','d',['t','b','p'],'d-uck: duck.',EM('🦆')),
+ MC('Write the missing letter: _ elephone ☎️','t',['d','p','b'],'t-elephone: telephone.',EM('☎️')),
+ MC('Which word starts with tr?','tree',['three','dress','drink'],'tr: tree, truck.',EM('🌳')),
+ MC('Which word starts with dr?','drink',['tree','truck','rink'],'dr: dress, drink.',EM('🥤')),
+ MC('It’s a ___. 🚚','truck',['duck','track','dress'],'t-r-u-c-k: truck.',EM('🚚')),
+ TF('“door” and “doll” start with d.',true,'d: door, doll, duck.',EM('🚪🪆')),
+ TF('“tomato” starts with d.',false,'tomato starts with t. 🍅',EM('🍅')),
+ LW('telephone',['tomato','tiger','door']),
+ MC('Advice Time: Do what’s ___.','right',['red','fun','big'],'Do what’s right.')].filter(q=>q.why),
+u4talk:()=>[
+ MC('Look! It’s a flower! It’s ___!','beautiful',['ugly','noisy','weak'],'A flower is beautiful. 🌸',EM('🌸')),
+ MC('Look! It’s a monster! It’s ___!','ugly',['beautiful','small','sweet'],'The monster is ugly! 👹',EM('👹')),
+ MC('What is the opposite of “beautiful”?','ugly',['long','big','strong'],'beautiful ↔ ugly'),
+ MC('Which word starts with sh?','shake',['snake','snow','sun'],'sh: shake, show.',EM('🤝')),
+ MC('Which word starts with sn?','snow',['show','shake','sun'],'sn: snake, snow.',EM('❄️')),
+ FILL('Look! It’s a ___!','snake',['shake','show','snow'],'Look! It’s a snake! 🐍',EM('🐍')),
+ MC('Take away the h from “show”. What word do you get?','sow?',['snow','so','she'],''),
+ MC('Change sh to sn: “show” → ?','snow',['snake','shake','slow'],'show → snow. ❄️',EM('❄️')),
+ MC('Change sn to sh: “snake” → ?','shake',['shark','snack','show'],'snake → shake. 🤝',EM('🤝')),
+ TF('A plastic bag in nature is ugly.',true,'Nature is your home; look after it. 🌍',EM('🛍️')),
+ TF('We should throw plastic bags on the grass.',false,'Look after nature: put rubbish in the bin. 🗑️',EM('🗑️')),
+ LW('No, it’s long!',['No, it’s short!','It’s a snake!','It’s ugly!']),
+ LW('It’s beautiful!',['It’s ugly!','It’s a flower!','It’s big!'])].filter(q=>q.why),
+u4chant:()=>[
+ FILL('I sit and look, I look and ___.','smile',['sleep','run','cry'],'I sit and look, I look and smile.'),
+ FILL('I’m happy to be under this ___.','sky',['hat','hill','bed'],'I’m happy to be under this sky.'),
+ FILL('Back to school, it’s ___.','fall',['spring','summer','winter'],'Back to school, it’s fall. 🍂'),
+ FILL('Flowers are out, it’s ___.','spring',['fall','winter','summer'],'Flowers are out, it’s spring. 🌸'),
+ FILL('Getting cooler, ___’s here.','winter',['summer','spring','fall'],'Getting cooler, winter’s here. ❄️'),
+ FILL('Yummy, ___’s here.','summer',['winter','fall','spring'],'Yummy, summer’s here. ☀️'),
+ MC('How many seasons are there?','4',['3','5','12'],'fall, winter, spring, summer: 4 seasons.'),
+ MC('How many months are there?','12',['4','10','7'],'There are 12 months.'),
+ MC('Which month comes after March?','April',['May','February','June'],'March, April, May.'),
+ MC('Which month comes after December?','January',['November','February','March'],'December, January, February.'),
+ TF('July is in summer.',true,'June, July, August: summer. ☀️',EM('☀️')),
+ TF('January is in spring.',false,'January is in winter. ❄️',EM('❄️')),
+ LW('I love the mountains.',['I love the flowers.','I love the hills.','I love the stars.'])],
+u4words:()=>[
+ FILL('It’s long. ↔ It’s ___.','short',['small','big','weak'],'long ↔ short'),
+ FILL('It’s big. ↔ It’s ___.','small',['short','long','quiet'],'big ↔ small'),
+ FILL('It’s quiet. ↔ It’s ___.','noisy',['strong','weak','small'],'quiet ↔ noisy'),
+ FILL('It’s weak. ↔ It’s ___.','strong',['noisy','big','long'],'weak ↔ strong'),
+ MC('It’s small and gray. What is it?','a mouse',['an elephant','a lion','a giraffe'],'It’s small and gray: a mouse. 🐭',EM('🐭')),
+ MC('It’s big and strong. What is it?','an elephant',['a mouse','a bird','a cat'],'An elephant is big and strong. 🐘',EM('🐘')),
+ MC('A baby is crying. It’s ___.','noisy',['quiet','long','weak'],'Crying is noisy. 😭',EM('👶')),
+ MC('A snake is ___.','long',['short','noisy','strong'],'A snake is long. 🐍',EM('🐍')),
+ MC('An ant is ___.','small',['big','long','noisy'],'An ant is small. 🐜',EM('🐜')),
+ TF('A mouse is big.',false,'A mouse is small. 🐭',EM('🐭')),
+ TF('An elephant is big and gray.',true,'It’s big! It’s gray. It’s an elephant.',EM('🐘')),
+ LW('It’s strong.',['It’s long.','It’s short.','It’s small.']),
+ LW('It’s quiet.',['It’s noisy.','It’s big.','It’s weak.'])],
+u4phon:()=>[
+ MC('Write the missing letter: _ at 🐱','c',['g','k','b'],'c-at: cat.',EM('🐱')),
+ MC('Write the missing letter: _ irl 👧','g',['c','k','d'],'g-irl: girl.',EM('👧')),
+ MC('Write the missing letter: _ oat 🐐','g',['c','b','d'],'g-oat: goat.',EM('🐐')),
+ MC('Write the missing letter: _ ake 🎂','c',['g','t','b'],'c-ake: cake.',EM('🎂')),
+ MC('Write the missing letter: _ orilla 🦍','g',['c','k','d'],'g-orilla: gorilla.',EM('🦍')),
+ MC('Write the missing letter: _ ap 🧢','c',['g','t','b'],'c-ap: cap.',EM('🧢')),
+ MC('Which word starts with gl?','glass',['grass','class','crab'],'gl: glass. 🥛',EM('🥛')),
+ MC('Which word starts with cr?','crab',['class','grass','glass'],'cr: crab. 🦀',EM('🦀')),
+ MC('Which word starts with cl?','class',['crab','glass','grass'],'cl: class. 🏫',EM('🏫')),
+ TF('“girl” and “goat” start with g.',true,'g: goat, gorilla, girl.',EM('👧🐐')),
+ TF('“cake” starts with g.',false,'cake starts with c. 🎂',EM('🎂')),
+ LW('gorilla',['girl','goat','cake']),
+ LW('grass',['glass','class','crab'])],
+u5talk:()=>[
+ FILL('This is my ___, Omar.','friend',['brother','teacher','dad'],'This is my friend, Omar.'),
+ FILL('Nice to meet you, ___!','too',['two','to','you'],'Nice to meet you, too!'),
+ FILL('Good morning, Ali. ___’s Jake?','Where',['Who','What','Whose'],'Where’s Jake?'),
+ FILL('He can’t come. He’s helping his ___.','brother',['friend','teacher','store'],'He’s helping his brother.'),
+ MC('It’s morning. Let’s ___!','go to school',['go to bed','watch TV','eat dinner'],'It’s morning. Let’s go to school! 🏫',EM('🌅')),
+ MC('It’s afternoon. Let’s ___!','eat lunch',['go to bed','go to school','say goodnight'],'It’s afternoon. Let’s eat lunch! 🍽️',EM('🌤️')),
+ MC('It’s evening. Let’s ___!','watch TV',['go to school','eat lunch','say good morning'],'It’s evening. Let’s watch TV! 📺',EM('🌆')),
+ MC('Here’s homework, more ___ for you!','homework',['lunch','TV','snacks'],'Here’s homework, more homework for you!'),
+ MC('It’s playtime and bath time and ___ for you!','bedtime',['lunchtime','school','morning'],'…and bedtime for you! Goodnight!'),
+ TF('We say “Goodnight!” in the morning.',false,'In the morning we say “Good morning!” 🌅',EM('🌅')),
+ TF('Help a friend in need.',true,'Advice Time: Help a friend in need. 🤝',EM('🤝')),
+ LW('Where’s Jake?',['Who’s Jake?','Where’s Omar?','This is Jake.']),
+ LW('Nice to meet you, too!',['Nice to meet you!','Good morning!','Let’s go!'])],
+u5chant:()=>[
+ MC('Look: 🪑🧒🧒 They’re ___.','sitting',['cycling','writing','jumping'],'They’re sitting.',EM('🪑')),
+ MC('They’re sitting. They’re not ___. ✍️','writing',['sitting','sit','sits'],'They’re sitting. They’re not writing.'),
+ MC('Is he reading? 📖 (Yes)','Yes, he is.',['No, he isn’t.','Yes, I do.','Yes, she is.'],'Is he reading? Yes, he is.',EM('📖')),
+ MC('Is he running? (No)','No, he isn’t.',['Yes, he is.','No, I don’t.','No, she isn’t.'],'Is he running? No, he isn’t.',EM('🙅')),
+ MC('Is he watching TV? (Yes) Yes, he is. Now it’s my ___!','turn',['time','home','room'],'Now it’s my turn!'),
+ MC('Where is she? 🏫','She’s at school.',['She’s at home.','He’s at school.','She’s cycling.'],'Where is she? She’s at school.',EM('🏫')),
+ MC('Where is he? 🛏️','He’s in his room.',['He’s at school.','She’s in her room.','He’s cycling.'],'He’s in his room.',EM('🛏️')),
+ FILL('There’s Omar, ___ walking.','he’s',['she’s','they’re','I’m'],'There’s Omar, he’s walking.'),
+ FILL('His friend, Ali, is ___.','talking',['talk','talks','sit'],'His friend, Ali, is talking.'),
+ FILL('He’s laughing; he’s not ___.','cycling',['cycle','laughing','happy'],'He’s laughing; he’s not cycling.'),
+ FILL('As happy as can ___!','be',['see','me','go'],'As happy as can be!'),
+ TF('“They’re” means “They are”.',true,'They’re = They are.'),
+ TF('“We’re” means “He is”.',false,'We’re = We are. He’s = He is.'),
+ LW('Is he sitting?',['Is he playing?','He’s sitting.','Is she sitting?'])],
+u5words:()=>[
+ FILL('Lemons are ___.','sour',['sweet','salty','cold'],'Lemons are sour. 🍋'),
+ FILL('Cherries are sweet! They’re not ___.','sour',['sweet','tasty','hot'],'Cherries are sweet! They’re not sour.'),
+ FILL('Rice is hot. It’s not ___.','cold',['hot','sour','sweet'],'Rice is hot, it’s not cold.'),
+ MC('Kabsa is ___.','hot',['cold','sour','weak'],'Kabsa is hot and tasty! 🍛',EM('🍛')),
+ MC('Cookies are ___.','sweet',['sour','salty','cold'],'Cookies are sweet. 🍪',EM('🍪')),
+ MC('Sandwiches are ___.','tasty',['sour','noisy','weak'],'Sandwiches are tasty. 🥪',EM('🥪')),
+ MC('Is it cold or hot? 🍦','It’s cold.',['It’s hot.','It’s sour.','It’s salty.'],'Ice cream is cold.',EM('🍦')),
+ MC('Is it sweet or sour? 🍋','It’s sour.',['It’s sweet.','It’s salty.','It’s hot.'],'Lemons are sour.',EM('🍋')),
+ MC('“Do you want one?” You like oranges. You say:','Yes, please!',['No, thanks.','Speaking.','It’s mine.'],'Yes, please! I like oranges. 🍊',EM('🍊')),
+ MC('What color is a lemon?','yellow',['red','blue','purple'],'A lemon is yellow. 🍋'),
+ TF('Chips are salty.',true,'Chips are salty, and they’re tasty! 🍟',EM('🍟')),
+ TF('Ice cream is hot.',false,'Ice cream is cold. 🍦',EM('🍦')),
+ TF('Apples are sour.',false,'Apples are sweet. 🍎',EM('🍎')),
+ LW('Let’s eat!',['Let’s go!','Let’s start!','Let’s finish.']),
+ LW('I don’t like lemons.',['I like lemons.','I like oranges.','I don’t like oranges.'])],
+u5phon:()=>[
+ MC('Do you have a pen? (Yes)','Yes, I do.',['No, I don’t.','Yes, I am.','Yes, it is.'],'Do you have a pen? Yes, I do.',EM('🖊️')),
+ MC('Do you have a computer? (No)','No, I don’t.',['Yes, I do.','No, it isn’t.','No, I’m not.'],'Do you have a computer? No, I don’t.',EM('💻')),
+ MC('Do you have cookies? (Yes)','Yes, I do.',['No, I don’t.','Yes, he is.','Yes, they are.'],'Do you have cookies? Yes, I do.',EM('🍪')),
+ MC('Whose skirt is this? (Noura)','It’s Noura’s.',['It’s Noura.','It’s Faisal’s.','It’s mine.'],'Whose skirt is this? It’s Noura’s.',EM('👗')),
+ MC('Whose cap is this? (Faisal)','It’s Faisal’s.',['It’s Faisal.','It’s Noura’s.','It’s Faisals.'],'Whose cap is this? It’s Faisal’s.',EM('🧢')),
+ MC('Which word ends with /ɪz/?','sandwiches',['apples','books','pens'],'sandwiches ends with /ɪz/.'),
+ MC('Which word ends with /s/?','books',['pens','apples','dresses'],'books ends with /s/.'),
+ MC('Which word ends with /z/?','pens',['books','carrots','noses'],'pens ends with /z/.'),
+ FILL('He has a book ___ a pen.','and',['but','or','so'],'He has a book and a pen.'),
+ FILL('He has a book ___ he doesn’t have a pen.','but',['and','or','so'],'He has a book but he doesn’t have a pen.'),
+ TF('Apples, sandwiches and carrots are food.',true,'Food: apples, sandwiches, orange juice, carrots.',EM('🍎🥪🥕')),
+ TF('A poster is food.',false,'A poster is a school thing.',EM('🖼️')),
+ LW('Maybe it’s Noura’s.',['It’s Noura’s.','Let’s ask her!','Whose hat is that?'])],
+abc:()=>[
+ MC('What comes after A, B, C?','D',['E','F','B'],'A, B, C, D.'),
+ MC('What comes after L, M, N?','O',['P','K','Q'],'L, M, N, O.'),
+ MC('What comes after W, X, Y?','Z',['V','U','A'],'W, X, Y, Z.'),
+ MC('What comes before G?','F',['H','E','J'],'F, G.'),
+ MC('What comes before R?','Q',['S','P','T'],'Q, R.'),
+ MC('Which is a small letter?','b',['B','D','P'],'b is small; B is capital.'),
+ MC('The capital letter of “g” is:','G',['C','Q','J'],'Gg: goat.'),
+ MC('The small letter of “Q” is:','q',['p','g','d'],'Qq: quilt.'),
+ MC('Xx: fo_ 🦊','x',['s','k','z'],'f-o-x: fox.',EM('🦊')),
+ MC('Kk: _iwi 🥝','k',['c','q','g'],'k-iwi: kiwi.',EM('🥝')),
+ MC('How many letters are in the alphabet?','26',['24','20','10'],'A to Z: 26 letters.'),
+ OR('Put the letters in order:',[['','a'],['','b'],['','c'],['','d'],['','e']],'a, b, c, d, e.'),
+ OR('Put the letters in order:',[['','u'],['','v'],['','w'],['','x'],['','y']],'u, v, w, x, y.')],
+spell:()=>[
+ OR('Spell: 🐱',[['','c'],['','a'],['','t']],'c-a-t: cat.'),
+ OR('Spell: 🧢',[['','c'],['','a'],['','p']],'c-a-p: cap.'),
+ OR('Spell: 🖊️',[['','p'],['','e'],['','n']],'p-e-n: pen.'),
+ OR('Spell: 🛏️',[['','b'],['','e'],['','d']],'b-e-d: bed.'),
+ OR('Spell: 🦆',[['','d'],['','u'],['','c'],['','k']],'d-u-c-k: duck.'),
+ OR('Spell: 🎂',[['','c'],['','a'],['','k'],['','e']],'c-a-k-e: cake.'),
+ OR('Spell: 🍽️',[['','p'],['','l'],['','a'],['','t'],['','e']],'p-l-a-t-e: plate.'),
+ OR('Spell: 🚚',[['','t'],['','r'],['','u'],['','c'],['','k']],'t-r-u-c-k: truck.'),
+ OR('Spell: 🦀',[['','c'],['','r'],['','a'],['','b']],'c-r-a-b: crab.'),
+ OR('Spell: 🐐',[['','g'],['','o'],['','a'],['','t']],'g-o-a-t: goat.'),
+ OR('Spell: 👧',[['','g'],['','i'],['','r'],['','l']],'g-i-r-l: girl.'),
+ OR('Spell: 📱',[['','p'],['','h'],['','o'],['','n'],['','e']],'p-h-o-n-e: phone.'),
+ OR('Spell: 🥤',[['','d'],['','r'],['','i'],['','n'],['','k']],'d-r-i-n-k: drink.')],
+vowels:()=>[
+ MC('Which word has a short a?','cat',['cake','tape','snake'],'a: cat, cap, apple.',EM('🐱')),
+ MC('Which word has a long a (a_e)?','take',['tap','cap','hat'],'a_e: take, tape, cake, snake.'),
+ MC('Which word has a long i (i_e)?','site',['sit','pin','ink'],'i_e: site, line, pine, time.'),
+ MC('Which word has a short i?','sit',['site','line','time'],'i: sit, pin, ink.'),
+ MC('Which word has a short o?','orange',['open','rope','home'],'short o: orange. 🍊'),
+ MC('Which word has a short u?','umbrella',['uniform','cute','tube'],'short u: umbrella. ☂️'),
+ MC('Which word has a short e?','elephant',['eleven','me','see'],'short e: elephant. 🐘'),
+ MC('Add e to “tap”:','tape',['top','tip','tapp'],'tap + e = tape.'),
+ MC('Add e to “sit”:','site',['set','sat','sitt'],'sit + e = site.'),
+ MC('Which letters are vowels?','a e i o u',['b c d f g','p q r s t','a b c d e'],'The vowels are a, e, i, o, u.'),
+ TF('“u” is a vowel.',true,'a, e, i, o, u are vowels.'),
+ TF('“b” is a vowel.',false,'b is not a vowel. Vowels: a e i o u.'),
+ MC('Which word is right for the picture? 📼','tape',['tap','top','type'],'t-a-p-e: tape.',EM('📼'))]
+};
+LEVELS.forEach(l=>{if(X[l.id]&&l.qs){const f=l.qs;l.qs=()=>f().concat(X[l.id]())}});
+
+/* ---------- exam-style questions (from school exam papers, matched to the book's lessons) ---------- */
+const XE={
+u1talk:()=>[
+ FILL('It ___ nice to meet you.','is',['am','are','be'],'It is nice to meet you.'),
+ FILL('I ___ great, thanks.','am',['is','are','be'],'I am great, thanks. (I’m = I am)'),
+ MC('Hello Ali. — ___ Omar.','Hi',['See you later','Good-bye','Thank you'],'“Hello Ali.” — “Hi Omar.”'),
+ OR('Put the names in line order: Sara is first, Ali is second, Ahmed is third.',[['🥇','Sara'],['🥈','Ali'],['🥉','Ahmed']],'first: Sara, second: Ali, third: Ahmed.'),
+ MC('Correct the sentence: “i’m great.”','I’m great.',['i’m Great.','I’M great','im great'],'A sentence starts with a capital letter: I’m great.')],
+u1chant:()=>[
+ FILL('Clap ___ hands.','your',['you','he','she'],'Clap your hands.'),
+ MC('Which word sounds like “cap”?','tap',['cup','cape','clip'],'cap and tap rhyme: c-ap, t-ap.')],
+u1words:()=>[
+ FILL('I ___ hungry.','am',['is','are','be'],'I am hungry.'),
+ FILL('He ___ cold.','is',['am','are','be'],'He is cold.'),
+ FILL('She ___ sleepy.','is',['am','are','be'],'She is sleepy.'),
+ FILL('What ___ the matter?','is',['am','are','do'],'What is the matter? (What’s = What is)'),
+ MC('He wants a drink of water. He is ___.','thirsty',['hungry','sleepy','scared'],'He is thirsty. 🥤')],
+u1phon:()=>[
+ MC('F _ ce 🙂 Which letter?','a',['i','o','e'],'f-a-c-e: face (a_e).'),
+ MC('T _ me ⏰ Which letter?','i',['a','o','e'],'t-i-m-e: time (i_e).'),
+ MC('P _ n 📌 Which letter?','i',['a','o','u'],'p-i-n: pin.'),
+ MC('V _ s _ 🏺 Which letters?','a … e',['i … e','a … a','e … a'],'v-a-s-e: vase (a_e).'),
+ MC('Is “tape” a or a_e?','a_e',['a','i','i_e'],'t-a-p-e: tape has a_e.'),
+ MC('Is “Tim” i or i_e?','i',['i_e','a','a_e'],'T-i-m: short i.')],
+u2talk:()=>[
+ MC('Whose hat is this? (It is my hat.)','It is mine.',['It is not mine.','It is my.','It is me.'],'It is my hat. It is mine.'),
+ FILL('Whose hat ___ this?','is',['am','are','be'],'Whose hat is this?'),
+ MC('Which letters? ___ ite ⚪','wh',['ph','sh','ch'],'wh-ite: white.')],
+u2chant:()=>[
+ FILL('___ is wearing green today?','Who',['What','Where','Whose'],'Who is wearing green today?'),
+ FILL('___ is this? — It’s a pen.','What',['Who','Where','Whose'],'What is this? It’s a pen.'),
+ FILL('___ is this? — This is my friend Faisal.','Who',['What','Where','Whose'],'We ask “Who” about people.'),
+ MC('Violet wears a blue shirt and black pants. Her shoes are ___. (red)','red',['blue','black','brown'],'Her shoes are red.')],
+u2words:()=>[
+ FILL('I am ___ a cap today.','wearing',['wear','wears','to wear'],'I am wearing a cap today.'),
+ MC('He likes to wear a cap, a jacket ___ sandals.','and',['but','or','is'],'We use commas and “and”: a cap, a jacket and sandals.')],
+u2phon:()=>[
+ MC('Fill in with p or b: _ anana 🍌','b',['p','d','t'],'b-anana: banana.'),
+ MC('Fill in with p or b: _ ear 🐻','b',['p','d','g'],'b-ear: bear.')],
+u3talk:()=>[
+ MC('Which letters? ___ oto 📷','ph',['wh','sh','f'],'ph-oto: photo.')],
+u3chant:()=>[
+ MC('How do we say it? 🥋','doing karate',['playing karate','watching karate','eating karate'],'Karate has no ball: doing karate.'),
+ FILL('I am ___ football.','playing',['doing','do','play'],'I am playing football.'),
+ FILL('What are you ___?','doing',['making','do','does'],'What are you doing?')],
+u3words:()=>[
+ MC('The boy is drinking ___.','juice',['karate','TV','football'],'The boy is drinking juice. 🧃'),
+  FILL('I’m ___ juice.','drinking',['doing','playing','watching'],'I’m drinking juice. 🧃')],
+u3phon:()=>[
+ MC('Which word sounds like “doll”?','toll',['dome','soul','duck'],'doll and toll rhyme: d-oll, t-oll.'),
+ MC('Fill in with t or d: _ omato 🍅','t',['d','p','b'],'t-omato: tomato.'),
+ MC('Fill in with t or d: _ uck 🦆','d',['t','b','p'],'d-uck: duck.')],
+u4chant:()=>[
+ MC('Which season? ❄️','winter',['summer','spring','fall'],'Snow and cold: winter.'),
+ MC('Which season? 🍂','fall',['winter','spring','summer'],'Leaves fall: fall.'),
+ MC('Which month comes after September?','October',['August','November','May'],'September, October, November.'),
+ MC('Which month comes after June?','July',['May','August','January'],'June, July, August.'),
+ MC('cats ends with:','/s/',['/z/','/ɪz/'],'cats ends with /s/.'),
+ MC('hills ends with:','/z/',['/s/','/ɪz/'],'hills ends with /z/.'),
+ MC('noses ends with:','/ɪz/',['/s/','/z/'],'noses ends with /ɪz/.')],
+u4words:()=>[
+ MC('Look! It’s a snake. It’s ___. 🐍','long',['short','small','big'],'A snake is long.'),
+ MC('Look! It’s an elephant. It’s ___. 🐘','big',['small','short','weak'],'An elephant is big.')],
+u4phon:()=>[
+ MC('Fill in: ___ ab 🦀','cr',['pl','cl','sl'],'cr-ab: crab.'),
+ MC('Fill in: ___ ate 🍽️','pl',['cr','cl','sl'],'pl-ate: plate.'),
+ MC('Fill in: ___ ass 🌿','gr',['pl','cr','dr'],'gr-ass: grass.')],
+u5talk:()=>[
+ MC('This is my friend Jake. — ___','Nice to meet you.',['I’m great, thanks.','Good-bye.','Speaking.'],'“This is my friend Jake.” — “Nice to meet you.”'),
+ FILL('We go to school in the ___.','morning',['evening','night','afternoon'],'We go to school in the morning. 🌅'),
+ FILL('We finish school in the ___.','afternoon',['morning','night','evening'],'We finish school in the afternoon. 🌤️'),
+ FILL('I do my homework in the ___.','evening',['morning','night','afternoon'],'I do my homework in the evening. 🌆'),
+ FILL('I go to bed early at ___.','night',['morning','afternoon','school'],'I go to bed early at night. 🌙'),
+ OR('Make a sentence:',[['','Let’s'],['','go'],['','to'],['','school']],'Let’s go to school!'),
+ OR('Make a sentence:',[['','Let’s'],['','watch'],['','TV']],'Let’s watch TV!')],
+u5chant:()=>[
+ FILL('He ___ watching TV.','is',['am','are','be'],'He is watching TV.'),
+ FILL('She ___ cooking dinner.','is',['am','are','be'],'She is cooking dinner.'),
+ FILL('You ___ playing computer games.','are',['is','am','be'],'You are playing computer games.'),
+ FILL('I ___ reading.','am',['is','are','be'],'I am reading.')],
+u5words:()=>[
+ FILL('Apples are ___.','sweet',['salty','sour','cold'],'Apples are sweet.'),
+ FILL('Ice cream is ___.','cold',['hot','salty','sour'],'Ice cream is cold.'),
+ FILL('Chips are ___.','salty',['sweet','cold','sour'],'Chips are salty.'),
+ FILL('Coffee is ___.','hot',['cold','salty','sour'],'Coffee is hot. ☕'),
+ MC('Do you like soup? (No)','No, I don’t like soup.',['Yes, I like soup.','No, I like soup.','Yes, I don’t.'],'No, I don’t like soup.'),
+ MC('Do you like pizza? (Yes)','Yes, I like pizza.',['No, I don’t like pizza.','Yes, I don’t.','No, I do.'],'Yes, I like pizza.')],
+u5phon:()=>[
+ FILL('I like apples ___ I don’t like bananas.','but',['and','or','so'],'I like apples but I don’t like bananas.'),
+ FILL('I like cherries ___ strawberries.','and',['but','or','so'],'I like cherries and strawberries.'),
+ FILL('I like watermelons ___ I don’t like lemons.','but',['and','or','so'],'I like watermelons but I don’t like lemons.'),
+ FILL('I ___ a pencil.','have',['has','am','is'],'I have a pencil.')]
+};
+LEVELS.forEach(l=>{if(XE[l.id]&&l.qs){const f=l.qs;l.qs=()=>f().concat(XE[l.id]())}});
+/* more exam-style questions from the Units 3–5 revision sheets */
+const PWX=(e,word,wrong)=>MC('What is this?',word,wrong,`${e} ${word}`,EM(e));
+const XE2={
+u3talk:()=>[
+ MC('What are you doing? — ___','I’m doing my homework.',['He’s watching TV.','Bye.','Speaking.'],'“What are you doing?” — “I’m doing my homework.”'),
+ MC('What is he doing? — ___','He’s watching TV.',['I’m doing my homework.','Speaking.','Bye.'],'“What is he doing?” — “He’s watching TV.”'),
+ MC('Can I speak to Ali? — ___','Speaking.',['Bye.','He’s watching TV.','I’m eating.'],'On the phone, Ali says “Speaking.”'),
+ MC('Good-bye. — ___','Bye.',['Speaking.','I’m fine.','Yes, I do.'],'“Good-bye.” — “Bye.”'),
+ MC('Put the words in order: football / am / I / playing','I am playing football.',['I playing am football.','Football am I playing.','Am I football playing.'],'I am playing football.'),
+ FILL('He ___ eating snacks.','is',['am','are','be'],'He is eating snacks.'),
+ FILL('She ___ watching TV.','is',['am','are','be'],'She is watching TV.'),
+ FILL('I am ___ football.','playing',['doing','eating','watching'],'We say “playing football”.'),
+ FILL('He is ___ karate.','doing',['playing','eating','drinking'],'We say “doing karate”.'),
+ FILL('I am doing my ___.','homework',['football','TV','snacks'],'I am doing my homework.'),
+],
+u3words:()=>[
+ PWX('🥋','karate',['snacks','football','TV'],'karate'),
+ PWX('🍿','snacks',['karate','TV','speaking'],'snacks'),
+ PWX('🎮','computer games',['football','karate','snacks'],'computer games'),
+ PWX('📺','TV',['snacks','karate','football'],'TV'),
+ PWX('⚽','football',['karate','TV','snacks'],'football'),
+],
+u3phon:()=>[
+ FILL('Fill in: ___ee 🌳','tr',['dr','gr','cr'],'tree starts with tr.'),
+ FILL('Fill in: ___ess 👗','dr',['tr','gr','cl'],'dress starts with dr.'),
+ FILL('Fill in: ___ink 🥤','dr',['tr','cr','gl'],'drink starts with dr.'),
+ FILL('Fill in: ___uck 🚚','tr',['dr','gr','cl'],'truck starts with tr.'),
+ FILL('Fill in: ___iger 🐯','t',['d','b','p'],'tiger starts with t.'),
+ FILL('Fill in: ___omato 🍅','t',['d','p','b'],'tomato starts with t.'),
+ FILL('Fill in: ___uck 🦆','d',['t','b','p'],'duck starts with d.'),
+ FILL('Fill in: ___oll 🪆','d',['t','b','p'],'doll starts with d.'),
+ PWX('💍','ring',['wing','rink','wink'],'ring'),
+ PWX('🪽','wing',['ring','wink','rink'],'wing'),
+ PWX('📞','phone',['photo','phonics','elephant'],'phone'),
+ PWX('🐘','elephant',['phone','photo','phonics'],'elephant'),
+],
+u4talk:()=>[
+ MC('How many seasons are in the year?','There are four seasons.',['The flowers are out in spring.','December, January and February.','It’s winter.'],'There are four seasons: spring, summer, fall and winter.'),
+ MC('When are the flowers out?','The flowers are out in spring.',['There are four seasons.','In winter.','December, January and February.'],'The flowers are out in spring.'),
+ MC('What are the winter months?','December, January and February.',['March, April and May.','June, July and August.','There are four seasons.'],'December, January and February are winter months.'),
+ MC('Put the words in order: a / bag / It’s / plastic','It’s a plastic bag.',['It’s plastic a bag.','A bag it’s plastic.','Plastic it’s a bag.'],'It’s a plastic bag.'),
+ MC('Which month comes after March?','April',['February','May','June'],'January, February, March, April …'),
+ MC('Which month comes after July?','August',['June','September','May'],'… June, July, August, September …'),
+ MC('Which month comes after October?','November',['September','December','January'],'… October, November, December.'),
+ MC('What is the first month of the year?','January',['December','March','June'],'January is the first month.'),
+ OR('Put the months in order:',[['1️⃣','January'],['2️⃣','February'],['3️⃣','March'],['4️⃣','April']],'January, February, March, April.'),
+ FILL('It ___ big and gray.','is',['am','are','be'],'It is big and gray.'),
+ FILL('It is ___ elephant.','an',['a','am','the'],'We say “an elephant” (e is a vowel).'),
+ FILL('It is ___ mouse.','a',['an','am','is'],'We say “a mouse”.'),
+],
+u4words:()=>[
+ MC('The opposite of short:','long',['small','weak','ugly'],'short ↔ long'),
+ MC('The opposite of small:','big',['long','weak','quiet'],'small ↔ big'),
+ MC('The opposite of beautiful:','ugly',['big','strong','long'],'beautiful ↔ ugly'),
+ MC('The opposite of strong:','weak',['tall','big','long'],'strong ↔ weak'),
+ MC('The opposite of quiet:','noisy',['weak','short','small'],'quiet ↔ noisy'),
+
+ PWX('⭐','star',['sky','smile','flower'],'star'),
+ PWX('🌸','flower',['star','sky','campfire'],'flower'),
+ PWX('🔥','campfire',['flower','monster','star'],'campfire'),
+ PWX('😊','smile',['star','sky','monster'],'smile'),
+ PWX('👾','monster',['smile','flower','sky'],'monster'),
+ PWX('⛰️','mountains',['lake','sky','flower'],'mountains'),
+],
+u4phon:()=>[
+ FILL('Fill in: ___ab 🦀','cr',['gr','cl','gl'],'crab starts with cr.'),
+ FILL('Fill in: ___ass 🌱 (grass)','gr',['cr','cl','gl'],'grass starts with gr.'),
+ FILL('Fill in: ___ass 🥛 (glass)','gl',['gr','cl','cr'],'glass starts with gl.'),
+ FILL('Fill in: ___ass 🏫 (class)','cl',['gl','gr','cr'],'class starts with cl.'),
+ FILL('Fill in: ___orilla 🦍','g',['c','k','d'],'gorilla starts with g.'),
+ FILL('Fill in: ___at 🐱','c',['g','d','t'],'cat starts with c.'),
+ FILL('Fill in: ___ake 🐍','sn',['sh','st','sl'],'snake starts with sn.'),
+ MC('The ending sound in “cats”:','/s/',['/z/','/iz/','/t/'],'cats ends with /s/.'),
+ MC('The ending sound in “faces”:','/iz/',['/s/','/z/','/t/'],'faces ends with /iz/.'),
+ MC('The ending sound in “mountains”:','/z/',['/s/','/iz/','/t/'],'mountains ends with /z/.'),
+],
+u5talk:()=>[
+ MC('Where is he?','He’s at home.',['It’s yellow.','No, he isn’t.','Yes, I do.'],'“Where is he?” — “He’s at home.”'),
+ MC('What color is it?','It’s yellow.',['He’s at home.','Yes, I do.','Maybe it’s Noura’s.'],'“What color is it?” — “It’s yellow.”'),
+ MC('Is he watching TV?','No, he isn’t.',['It’s yellow.','Yes, I do.','He’s at home.'],'Is he …? — No, he isn’t. / Yes, he is.'),
+ MC('Do you have apples?','Yes, I do.',['No, he isn’t.','It’s yellow.','He’s at home.'],'Do you have …? — Yes, I do. / No, I don’t.'),
+ MC('Whose hat is that?','Maybe it’s Noura’s.',['It’s yellow.','He’s at home.','Yes, I do.'],'Whose …? — It’s Noura’s.'),
+ MC('Put the words in order: soup / hot / is / My','My soup is hot.',['Soup my is hot.','My hot is soup.','Is my soup hot my.'],'My soup is hot.'),
+ FILL('Lemons are ___.','sour',['sweet','salty','cold'],'Lemons are sour.'),
+ FILL('Chips are ___.','salty',['sour','sweet','cold'],'Chips are salty.'),
+ FILL('Ice cream is ___.','cold',['salty','sour','hot'],'Ice cream is cold.'),
+ FILL('Cherries are ___.','sweet',['salty','sour','hot'],'Cherries are sweet.'),
+ FILL('___ running? — Yes, he is.','Is he',['He is','Are he','Am he'],'A question starts with “Is he …?”'),
+ FILL('Do you have apples? — No, I ___.','don’t',['do','am','is'],'No, I don’t.'),
+ FILL('We ___ standing.','are',['am','is','be'],'We are standing.'),
+ FILL('He ___ reading.','is',['am','are','be'],'He is reading.'),
+ FILL('They ___ writing.','are',['am','is','be'],'They are writing.'),
+ FILL('___ skirt is this?','Whose',['Who','What','Where'],'“Whose” asks who owns something.'),
+ FILL('It’s ___ skirt.','Noura’s',['Nouras’','Noura','Nouras'],'Noura’s = it belongs to Noura.'),
+ FILL('I have books ___ I don’t have pens.','but',['and','or','so'],'“but” joins two different ideas.'),
+ FILL('I have books ___ pens.','and',['but','or','so'],'“and” adds things together.'),
+],
+u5words:()=>[
+ PWX('🥪','sandwich',['carrot','orange juice','jump'],'sandwich'),
+ PWX('🥕','carrot',['sandwich','orange juice','tasty'],'carrot'),
+ PWX('🧃','orange juice',['carrot','sandwich','stand'],'orange juice'),
+ PWX('🚴','cycling',['jumping','walking','talking'],'cycling'),
+ PWX('🛁','bath time',['playtime','good night','good morning'],'bath time'),
+],
+u5phon:()=>[
+ MC('The ending sound in “sandwiches”:','/iz/',['/s/','/z/','/t/'],'sandwiches ends with /iz/.'),
+ MC('The ending sound in “apples”:','/z/',['/s/','/iz/','/t/'],'apples ends with /z/.'),
+ MC('The ending sound in “chips”:','/s/',['/z/','/iz/','/t/'],'chips ends with /s/.'),
+],
+};
+LEVELS.forEach(l=>{if(XE2[l.id]&&l.qs){const f=l.qs;l.qs=()=>f().concat(XE2[l.id]())}});
+
 /* ---------- storage ---------- */
 const KEY='abtal-english-v1';
 let store={total:0,best:{}};
@@ -621,6 +1183,16 @@ $('promptBox').addEventListener('click',e=>{const b=e.target.closest('.play-btn'
 if(!HAS_NEURAL&&!TTS){$('autoBtn').hidden=true}
 updateAuto();
 
+/* ---------- round length (10 / 15 / 20) ---------- */
+const LENS=[10,15,20];
+let LEN=10;try{const v=+localStorage.getItem('abtal-english-len');if(LENS.includes(v))LEN=v}catch(e){}
+function paintLen(){document.querySelectorAll('#lenPick button').forEach(b=>{const on=+b.dataset.n===LEN;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+$('lenPick').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;LEN=+b.dataset.n;try{localStorage.setItem('abtal-english-len',LEN)}catch(_){}paintLen()});
+paintLen();
+store.bestOf=store.bestOf||{};
+function saveBest(id,c,N){const b=store.best[id],o=store.bestOf[id]||10;if(b==null||c/N>b/o||(c/N===b/o&&N>o)){store.best[id]=c;store.bestOf[id]=N}save()}
+const bestTxt=id=>{const b=store.best[id];return b==null?'':String(b)+'/'+String(store.bestOf[id]||10)};
+
 /* ---------- home ---------- */
 let S=null;
 function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
@@ -630,7 +1202,7 @@ function renderHome(){
   $('levels').innerHTML=GROUPS.map((g,gi)=>{const ls=LEVELS.filter(l=>l.g===gi);
     return `<details class="chap" data-g="${gi}" ${gi===openG?'open':''}><summary><span class="ico em">${g.e}</span><span class="tt"><h2>${g.n}</h2><small>${g.u} — ${ls.length} ${ls.length===1?'lesson':'lessons'}</small></span></summary><div class="levels">`+ls.map(l=>{
       const b=store.best[l.id];
-      return `<button class="lvl" type="button" data-id="${l.id}"><h3>${l.name}${l.tag?`<span class="tag">${l.tag}</span>`:''}</h3><span class="ex em">${l.ex}</span><small>${l.sub}${b!=null?` · <span class="best">Best: ${b}</span>`:''}</small></button>`}).join('')+'</div></details>'}).join('');
+      return `<button class="lvl" type="button" data-id="${l.id}"><h3>${l.name}${l.tag?`<span class="tag">${l.tag}</span>`:''}</h3><span class="ex em">${l.ex}</span><small>${l.sub}${b!=null?` · <span class="best">Best: ${bestTxt(l.id)}</span>`:''}</small></button>`}).join('')+'</div></details>'}).join('');
 }
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b){const lv=LEVELS.find(l=>l.id===b.dataset.id);try{localStorage.setItem('abtal-english-open',lv.g)}catch(_){}start(lv)}});
 
@@ -640,10 +1212,12 @@ function poolOf(lv){
   return lv.qs();
 }
 function start(lv){
-  const seen=new Set();
-  const pool=shuf(poolOf(lv)).filter(p=>{const k=`${p.q}|${p.ans||''}|${p.say||''}|${p.show||''}`;if(seen.has(k))return false;seen.add(k);return true});
-  const N=Math.min(MAXQ,pool.length);
-  S={lv,qs:pool.slice(0,N),N,i:0,pts:0,correct:0,streak:0,done:false};
+  const seen=new Set(),pool=[];
+  const add=arr=>shuf(arr).forEach(p=>{const k=`${p.q}|${p.ans||''}|${p.say||''}|${p.show||''}`;if(!seen.has(k)){seen.add(k);pool.push(p)}});
+  add(poolOf(lv));
+  for(let t=0;t<12&&pool.length<LEN;t++)add(poolOf(lv));
+  const N=Math.min(LEN,pool.length);
+  S={lv,qs:shuf(pool.slice(0,Math.max(N,pool.length))).slice(0,N),N,i:0,pts:0,correct:0,streak:0,done:false};
   show('play');next();
 }
 function prep(p){
@@ -731,7 +1305,7 @@ $('nextBtn').addEventListener('click',()=>{stopSpeak();next()});
 /* ---------- finish ---------- */
 function finish(){
   const c=S.correct,N=S.N;
-  store.best[S.lv.id]=Math.max(store.best[S.lv.id]||0,c);save();
+  saveBest(S.lv.id,c,N);
   const r=c/N,stars=c===N?3:r>=.8?2:r>=.5?1:0;
   $('resTitle').textContent=stars===3?'Excellent! Full marks':stars===2?'Great work!':stars===1?'Well done, keep practicing':'Let’s practice more';
   $('resStars').innerHTML=[0,1,2].map(i=>STAR.replace('class="star"',`class="${i<stars?'star':'off'}"`)).join('');

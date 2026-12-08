@@ -13,8 +13,11 @@ The book is copyrighted (© McGraw-Hill, all rights reserved) and this repo is p
 2. Builders: `MC(q, answer, wrongs[], why, showHTML)`, `TF(statement, bool, why, showHTML)`, `OR(q, [[emoji, text], ...in correct order], why)`.
    Listening: `LP(word, emoji, table)` (hear a word, pick the picture), `LW(sentence, wrongs[])` (hear, pick the words), `PW(word, emoji, table)` (see the picture, pick the word). Without a speech voice, listening questions show the word instead.
 3. Word tables (`FEEL`, `CLOTHES`, `DOING`, `ABC`, `OPP`, `SEASONS`, ...) and generators (`lpFrom`, `startQ`, `clusterQ`, `oppQ`, `seasonQ`, `pluralQ`, `ordinalQ`, `spellQ`) are at the top; repeat with `REP(n, fn)`.
-4. Keep at least 10 questions per lesson. `mix` samples 3 from every lesson automatically. `spellQ` only uses words with no repeated letter (the order check compares positions).
+4. Keep at least 20 distinct questions per lesson. `mix` samples 3 from every lesson automatically. `spellQ` only uses words with no repeated letter (the order check compares positions).
 5. Update the lessons table in `../README.md`.
+
+## Question bank
+Rounds are 10, 15 or 20 questions (the `#lenPick` chooser, saved as `LEN`). `start()` refills the pool from `qs()` and drops duplicates, so every lesson needs at least 20 distinct questions. Extra questions live in `X` (book and workbook) and `XE` (exam-style, from the owner's Drive folder "Exams"); each is appended to its lesson by a `LEVELS.forEach` line that must stay above `/* ---------- storage ---------- */`. New questions use the device voice until `python scripts/generate_audio.py` is run again.
 
 ## Conventions
 - Simple English like the book; Latin digits. Speech uses an `en-US`/`en-GB` voice.

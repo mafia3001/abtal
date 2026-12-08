@@ -26,6 +26,9 @@ Saudi Grade 2 Math, semester 1 (1446), six chapters. Page images are in the owne
 - Word problems: `storyP(text, answer, sx)` builds a `num` question whose explanation (`SPECIAL.story`) uses `sx.nums`, `sx.op` and `sx.need`. Data lessons use `makeData`, `tallyTable`, `pictTable` and `barSVG`; chance lessons use `bagHTML`.
 Comparison symbols are written logically (`a > b`) inside RTL text, so the browser mirrors them and the open side always faces the larger number. Keep them inside `dir="rtl"`.
 
+## Round length
+Rounds are 10, 15 or 20 problems (the `#lenPick` chooser, saved as `LEN`; `S.N` is the round length). `next()` avoids repeating a problem key within a round, so a generator should give at least 20 different keys where it can. The `exam` lesson (`G.exam`) holds exam-style true/false and multiple-choice templates taken from the first-semester exams.
+
 ## Conventions
 - All text Arabic, formal-simple wording for children, first person like the book (أجمع، أطرح، أعيد التجميع).
 - Show numbers with Arabic-Indic digits via `ar()`. Minus sign is `−` (U+2212).
