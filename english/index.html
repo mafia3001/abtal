@@ -218,6 +218,7 @@ details.chap>.levels{padding:0 10px 12px}
   </section>
 </div>
 
+<script src="../auth.js"></script>
 <script src="./audio/manifest.js"></script>
 <script>
 (function(){
@@ -1093,7 +1094,8 @@ u5phon:()=>[
 LEVELS.forEach(l=>{if(XE2[l.id]&&l.qs){const f=l.qs;l.qs=()=>f().concat(XE2[l.id]())}});
 
 /* ---------- storage ---------- */
-const KEY='abtal-english-v1';
+if(window.AbtalAuth&&!AbtalAuth.requireUser('../'))return;
+const KEY=window.AbtalAuth?AbtalAuth.userKey('abtal-english-v1'):'abtal-english-v1';
 let store={total:0,best:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
