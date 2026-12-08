@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>أبطال الصف الثاني — لغتي والرياضيات والعلوم والإنجليزي</title>
+<title>بوابة الأبطال — الصف الثاني · الفصل الدراسي الأول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,6 +14,7 @@
 :root{
   --bg:#FBF8F1; --bg-dot:rgba(160,142,110,.14);
   --surface:#FFFFFF; --surface-2:#F5F0E4; --ink:#1F2421; --muted:#63675E; --line:#E4DCCB;
+  --primary:#1E3A5F; --primary-soft:#E8EFF7; --primary-ink:#FFFFFF;
   --math:#2563EB; --math-soft:#EBF2FF; --math-lip:#1D4ED8;
   --sci:#15805D; --sci-soft:#E4F6EE; --sci-lip:#0F6347;
   --eng:#6D42C7; --eng-soft:#F0EAFE; --eng-lip:#532EA3;
@@ -26,6 +27,7 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#131720; --bg-dot:rgba(255,255,255,.05);
   --surface:#1C2230; --surface-2:#161B26; --ink:#F2F0E8; --muted:#9CA3AF; --line:#2E3648;
+  --primary:#7FB0FF; --primary-soft:#1D2B44; --primary-ink:#0C121D;
   --math:#6FA0FF; --math-soft:#1B2A47; --math-lip:#3B6FD4;
   --sci:#43C596; --sci-soft:#16332A; --sci-lip:#228B66;
   --eng:#B094FF; --eng-soft:#292145; --eng-lip:#7454C9;
@@ -37,6 +39,7 @@
 :root[data-theme="dark"]{
   --bg:#131720; --bg-dot:rgba(255,255,255,.05);
   --surface:#1C2230; --surface-2:#161B26; --ink:#F2F0E8; --muted:#9CA3AF; --line:#2E3648;
+  --primary:#7FB0FF; --primary-soft:#1D2B44; --primary-ink:#0C121D;
   --math:#6FA0FF; --math-soft:#1B2A47; --math-lip:#3B6FD4;
   --sci:#43C596; --sci-soft:#16332A; --sci-lip:#228B66;
   --eng:#B094FF; --eng-soft:#292145; --eng-lip:#7454C9;
@@ -67,11 +70,12 @@ body{
   padding-right:max(18px,env(safe-area-inset-right,0px));
   display:flex;
   flex-direction:column;
-  gap:22px;
+  gap:18px;
 }
 
 h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.25;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
 
 /* Top bar */
@@ -122,31 +126,103 @@ button{font:inherit;color:inherit;cursor:pointer}
 .score-pill svg{width:21px;height:21px;flex:none}
 .star{fill:var(--gold)}
 
-/* Intro strip */
-.intro{
+/* Year & Semester selector bar */
+.nav-panel{
   background:var(--surface);
   border:2px solid var(--line);
   border-radius:22px;
-  padding:16px 20px;
+  padding:14px 16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.nav-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:16px;
-  box-shadow:var(--shadow);
+  flex-wrap:wrap;
+  gap:10px 14px;
 }
-.intro-text h2{font-size:1.25rem;font-weight:800}
-.intro-text p{margin:3px 0 0;color:var(--muted);font-size:.92rem}
+.nav-group{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.nav-label{
+  font-family:var(--f-display);
+  font-weight:800;
+  font-size:.92rem;
+  color:var(--muted);
+  margin-inline-end:2px;
+}
+.seg{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:6px;
+  background:var(--surface-2);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:4px;
+}
+.tab-btn{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:.98rem;
+  padding:7px 14px;
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:background .14s ease, color .14s ease, transform .1s ease;
+  white-space:nowrap;
+}
+.tab-btn:hover:not(.active){color:var(--ink)}
+.tab-btn.active{
+  background:var(--primary);
+  color:var(--primary-ink);
+  box-shadow:0 2px 0 rgba(0,0,0,.14);
+}
+.tab-btn .soon-dot{
+  font-size:.7rem;
+  font-weight:700;
+  padding:1px 7px;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--muted);
+  border:1px solid var(--line);
+}
+.tab-btn.active .soon-dot{
+  background:rgba(255,255,255,.2);
+  color:var(--primary-ink);
+  border-color:transparent;
+}
+
+.context-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding-top:12px;
+  border-top:1.5px solid var(--line);
+}
+.context-text h2{font-size:1.2rem;font-weight:800}
+.context-text p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
 .total-badge{
   flex:none;
   background:var(--surface-2);
   border:1.5px solid var(--line);
-  border-radius:16px;
-  padding:8px 14px;
+  border-radius:14px;
+  padding:7px 14px;
   text-align:center;
   min-width:104px;
 }
-.total-badge b{display:block;font-family:var(--f-display);font-size:1.4rem;line-height:1.1;color:var(--ink)}
-.total-badge span{font-size:.78rem;color:var(--muted);font-weight:600}
+.total-badge b{display:block;font-family:var(--f-display);font-size:1.35rem;line-height:1.1;color:var(--ink)}
+.total-badge span{font-size:.76rem;color:var(--muted);font-weight:600}
 
 /* Subject cards */
 .subjects{
@@ -192,16 +268,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .subject-card.eng{--card-accent:var(--eng);--card-soft:var(--eng-soft);--card-lip:var(--eng-lip)}
 .subject-card.arb{--card-accent:var(--arb);--card-soft:var(--arb-soft);--card-lip:var(--arb-lip)}
 
-.subject-card:hover{
+a.subject-card:hover{
   transform:translateY(-2px);
   border-color:var(--card-accent);
   box-shadow:0 7px 0 color-mix(in srgb,var(--card-accent) 26%, var(--line));
 }
-.subject-card:active{
+a.subject-card:active{
   transform:translateY(3px);
   box-shadow:0 1px 0 var(--line);
 }
-.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px}
+a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px}
+
+.subject-card.upcoming{
+  opacity:.78;
+  border-style:dashed;
+  box-shadow:none;
+  cursor:default;
+}
 
 .card-head{display:flex;align-items:center;gap:16px}
 .emblem{
@@ -224,10 +307,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   padding:2px 10px;
   margin-bottom:4px;
 }
-.card-titles h3{font-size:1.42rem;font-weight:800;color:var(--ink)}
-.card-titles p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.card-titles h3{font-size:1.38rem;font-weight:800;color:var(--ink)}
+.card-titles p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
 
-/* Progress bar inside card */
 .prog-row{display:flex;align-items:center;gap:10px}
 .prog-track{
   flex:1;
@@ -273,6 +355,44 @@ button{font:inherit;color:inherit;cursor:pointer}
   box-shadow:0 3px 0 var(--card-lip);
   white-space:nowrap;
 }
+.soon-pill{
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:.9rem;
+  padding:6px 14px;
+  border-radius:12px;
+  background:var(--surface-2);
+  border:1.5px solid var(--line);
+  color:var(--muted);
+}
+
+/* Empty / upcoming semester banner */
+.coming-banner{
+  grid-column:1 / -1;
+  background:var(--surface);
+  border:2px dashed var(--line);
+  border-radius:22px;
+  padding:24px 20px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.coming-banner h3{font-size:1.28rem;font-weight:800}
+.coming-banner p{margin:0;color:var(--muted);max-width:460px;font-size:.94rem}
+.coming-btn{
+  margin-top:6px;
+  border:2px solid var(--line);
+  background:var(--surface-2);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:800;
+  font-size:.98rem;
+  padding:8px 18px;
+  border-radius:14px;
+}
+.coming-btn:hover{border-color:var(--primary)}
 
 .foot{
   color:var(--muted);
@@ -281,14 +401,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   margin:4px 0 0;
 }
 
-@media (max-width:520px){
-  .intro{flex-direction:column;align-items:stretch}
+@media (max-width:560px){
+  .context-strip{flex-direction:column;align-items:stretch}
   .total-badge{display:flex;align-items:center;justify-content:space-between;text-align:right}
   .brand h1{font-size:1.35rem}
+  .seg{width:100%}
+  .tab-btn{flex:1;justify-content:center;padding:7px 10px;font-size:.92rem}
   .card-foot{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
-  .subject-card,.prog-fill,.theme-btn{transition:none}
+  .subject-card,.prog-fill,.theme-btn,.tab-btn{transition:none}
 }
 </style>
 </head>
@@ -302,169 +424,134 @@ button{font:inherit;color:inherit;cursor:pointer}
         </svg>
       </div>
       <div class="brand">
-        <h1>أبطال الصف الثاني</h1>
-        <p>لغتي · الرياضيات · العلوم · اللغة الإنجليزية</p>
+        <h1>بوابة الأبطال</h1>
+        <p>المرحلة الابتدائية · تدريبات تفاعلية حسب الصف والفصل الدراسي</p>
       </div>
     </div>
     <div class="top-actions">
       <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل المظهر الفاتح والداكن" title="تبديل المظهر">
         <svg id="themeIco" viewBox="0 0 24 24"></svg>
       </button>
-      <div class="score-pill" title="مجموع نقاط كل المواد">
+      <div class="score-pill" title="مجموع نقاط كل الصفوف والمواد">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
         <span id="allPts" class="num">٠</span>
       </div>
     </div>
   </header>
 
-  <section class="intro" aria-label="ملخص التقدم">
-    <div class="intro-text">
-      <h2>اختر مادتك وابدأ التحدّي</h2>
-      <p>تدريبات تفاعلية مبنية على كتب الصف الثاني الابتدائي، وتُحفظ نقاطك تلقائيًّا على هذا الجهاز.</p>
+  <section class="nav-panel" aria-label="اختيار الصف والفصل الدراسي">
+    <div class="nav-row">
+      <div class="nav-group">
+        <span class="nav-label">الصف:</span>
+        <div class="seg" id="yearTabs" role="tablist" aria-label="الصف الدراسي"></div>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">الفصل:</span>
+        <div class="seg" id="semTabs" role="tablist" aria-label="الفصل الدراسي"></div>
+      </div>
     </div>
-    <div class="total-badge">
-      <b id="allDone" class="num">٠</b>
-      <span>دروس منجزة</span>
+    <div class="context-strip">
+      <div class="context-text">
+        <h2 id="ctxTitle">الصف الثاني الابتدائي · الفصل الدراسي الأول</h2>
+        <p id="ctxSub">اختر المادة وابدأ التحدّي، وتُحفظ نقاطك تلقائيًّا على هذا الجهاز.</p>
+      </div>
+      <div class="total-badge">
+        <b id="semDone" class="num">٠</b>
+        <span>دروس منجزة</span>
+      </div>
     </div>
   </section>
 
-  <main class="subjects">
-    <a class="subject-card math" href="./math/">
-      <div class="card-head">
-        <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none">
-            <rect x="4" y="4" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/>
-            <path d="M11 8v6M8 11h6" stroke="var(--math)" stroke-width="2.6" stroke-linecap="round"/>
-            <rect x="22" y="4" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/>
-            <path d="M26 11h6" stroke="var(--math)" stroke-width="2.6" stroke-linecap="round"/>
-            <rect x="4" y="22" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/>
-            <path d="M8.5 26.5l5 5M13.5 26.5l-5 5" stroke="var(--math)" stroke-width="2.4" stroke-linecap="round"/>
-            <rect x="22" y="22" width="14" height="14" rx="4" fill="var(--math)"/>
-            <path d="M26 27.5h6M26 31h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="card-titles">
-          <span class="kicker">الرياضيات</span>
-          <h3>أبطال الجمع والطرح</h3>
-          <p>القيمة المنزلية، الجمع والطرح بإعادة التجميع، تمثيل البيانات والأنماط.</p>
-        </div>
-      </div>
-      <div class="prog-row">
-        <div class="prog-track"><div class="prog-fill" id="mathBar"></div></div>
-        <span class="prog-label num" id="mathDone">٠ من ٥٤ درسًا</span>
-      </div>
-      <div class="card-foot">
-        <span class="pts-tag">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-          <span id="mathPts" class="num">٠</span> نقطة
-        </span>
-        <span class="cta">ابدأ الرياضيات ←</span>
-      </div>
-    </a>
+  <main class="subjects" id="subjectsGrid"></main>
 
-    <a class="subject-card sci" href="./science/">
-      <div class="card-head">
-        <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none">
-            <path d="M20 33V17" stroke="var(--sci)" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M20 19C20 11.5 26 7 33 7c0 7.5-4.5 13-13 12z" fill="var(--sci)" opacity=".22" stroke="var(--sci)" stroke-width="2.4" stroke-linejoin="round"/>
-            <path d="M20 23C20 16.5 14.5 12 8 12c0 6.5 4 11 12 11z" fill="var(--sci)" stroke="var(--sci)" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M12 33h16" stroke="var(--sci)" stroke-width="2.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="card-titles">
-          <span class="kicker">العلوم · قراءة صوتية</span>
-          <h3>أبطال العلوم</h3>
-          <p>النباتات والحيوانات، المواطن وسلاسل الغذاء، اليابسة والماء، وموارد الأرض.</p>
-        </div>
-      </div>
-      <div class="prog-row">
-        <div class="prog-track"><div class="prog-fill" id="sciBar"></div></div>
-        <span class="prog-label num" id="sciDone">٠ من ٢٢ درسًا</span>
-      </div>
-      <div class="card-foot">
-        <span class="pts-tag">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-          <span id="sciPts" class="num">٠</span> نقطة
-        </span>
-        <span class="cta">ابدأ العلوم ←</span>
-      </div>
-    </a>
-
-    <a class="subject-card eng" href="./english/">
-      <div class="card-head">
-        <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none">
-            <rect x="5" y="7" width="30" height="23" rx="6" fill="var(--eng)" opacity=".16" stroke="var(--eng)" stroke-width="2.4"/>
-            <path d="M13 30l-3 5 7-5" fill="var(--eng)" opacity=".16" stroke="var(--eng)" stroke-width="2.4" stroke-linejoin="round"/>
-            <text x="20" y="23" text-anchor="middle" fill="var(--eng)" font-family="Baloo Bhaijaan 2,system-ui,sans-serif" font-weight="800" font-size="14">Aa</text>
-          </svg>
-        </div>
-        <div class="card-titles">
-          <span class="kicker">اللغة الإنجليزية · <bdi dir="ltr">We Can! 2</bdi></span>
-          <h3>أبطال الإنجليزي <bdi dir="ltr" style="font-size:.82em;font-weight:700;color:var(--muted)">English Heroes</bdi></h3>
-          <p>المحادثة والمشاعر والملابس والأفعال والطبيعة والأصوات، مع الاستماع والنطق.</p>
-        </div>
-      </div>
-      <div class="prog-row">
-        <div class="prog-track"><div class="prog-fill" id="engBar"></div></div>
-        <span class="prog-label num" id="engDone">٠ من ٢٥ درسًا</span>
-      </div>
-      <div class="card-foot">
-        <span class="pts-tag">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-          <span id="engPts" class="num">٠</span> نقطة
-        </span>
-        <span class="cta">ابدأ الإنجليزي ←</span>
-      </div>
-    </a>
-    <a class="subject-card arb" href="./arabic/">
-      <div class="card-head">
-        <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none">
-            <path d="M6 9c5-2 10-1 14 2 4-3 9-4 14-2v22c-5-2-10-1-14 2-4-3-9-4-14-2z" fill="var(--arb)" opacity=".16" stroke="var(--arb)" stroke-width="2.4" stroke-linejoin="round"/>
-            <text x="20" y="26" text-anchor="middle" fill="var(--arb)" font-family="Baloo Bhaijaan 2,system-ui,sans-serif" font-weight="800" font-size="15">ض</text>
-          </svg>
-        </div>
-        <div class="card-titles">
-          <span class="kicker">لغتي · قراءة صوتية</span>
-          <h3>أبطال لغتي</h3>
-          <p>دروس الوحدات الأربع، مع ال الشمسية والقمرية والتنوين والتاء والأساليب والمفرد والمثنى والجمع.</p>
-        </div>
-      </div>
-      <div class="prog-row">
-        <div class="prog-track"><div class="prog-fill" id="arbBar"></div></div>
-        <span class="prog-label num" id="arbDone">٠ من ١٩ درسًا</span>
-      </div>
-      <div class="card-foot">
-        <span class="pts-tag">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>
-          <span id="arbPts" class="num">٠</span> نقطة
-        </span>
-        <span class="cta">ابدأ لغتي ←</span>
-      </div>
-    </a>
-  </main>
-
-  <p class="foot">بوابة أبطال الصف الثاني الابتدائي · يمكنك التنقّل بين المواد في أي وقت.</p>
+  <p class="foot">بوابة الأبطال للمرحلة الابتدائية · يمكنك التنقّل بين الصفوف والفصول والمواد في أي وقت.</p>
 </div>
 
 <script>
 (function(){
   const AR='٠١٢٣٤٥٦٧٨٩';
   const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+  const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>';
+
+  const ICONS={
+    math:`<svg viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/><path d="M11 8v6M8 11h6" stroke="var(--math)" stroke-width="2.6" stroke-linecap="round"/><rect x="22" y="4" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/><path d="M26 11h6" stroke="var(--math)" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="22" width="14" height="14" rx="4" fill="var(--math)" opacity=".18"/><path d="M8.5 26.5l5 5M13.5 26.5l-5 5" stroke="var(--math)" stroke-width="2.4" stroke-linecap="round"/><rect x="22" y="22" width="14" height="14" rx="4" fill="var(--math)"/><path d="M26 27.5h6M26 31h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    sci:`<svg viewBox="0 0 40 40" fill="none"><path d="M20 33V17" stroke="var(--sci)" stroke-width="2.8" stroke-linecap="round"/><path d="M20 19C20 11.5 26 7 33 7c0 7.5-4.5 13-13 12z" fill="var(--sci)" opacity=".22" stroke="var(--sci)" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 23C20 16.5 14.5 12 8 12c0 6.5 4 11 12 11z" fill="var(--sci)" stroke="var(--sci)" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 33h16" stroke="var(--sci)" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+    eng:`<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="7" width="30" height="23" rx="6" fill="var(--eng)" opacity=".16" stroke="var(--eng)" stroke-width="2.4"/><path d="M13 30l-3 5 7-5" fill="var(--eng)" opacity=".16" stroke="var(--eng)" stroke-width="2.4" stroke-linejoin="round"/><text x="20" y="23" text-anchor="middle" fill="var(--eng)" font-family="Baloo Bhaijaan 2,system-ui,sans-serif" font-weight="800" font-size="14">Aa</text></svg>`,
+    arb:`<svg viewBox="0 0 40 40" fill="none"><path d="M6 9c5-2 10-1 14 2 4-3 9-4 14-2v22c-5-2-10-1-14 2-4-3-9-4-14-2z" fill="var(--arb)" opacity=".16" stroke="var(--arb)" stroke-width="2.4" stroke-linejoin="round"/><text x="20" y="26" text-anchor="middle" fill="var(--arb)" font-family="Baloo Bhaijaan 2,system-ui,sans-serif" font-weight="800" font-size="15">ض</text></svg>`
+  };
+
+  /* Declarative curriculum structure — add new semesters or years here! */
+  const CURRICULUM=[
+    {
+      id:'y2',
+      label:'الصف الثاني',
+      fullTitle:'الصف الثاني الابتدائي',
+      semesters:[
+        {
+          id:'s1',
+          label:'الفصل الأول',
+          fullLabel:'الفصل الدراسي الأول',
+          subjects:[
+            {
+              cls:'math', href:'./math/', storeKey:'abtal-math-v1', lessons:54,
+              kicker:'الرياضيات',
+              title:'أبطال الجمع والطرح',
+              desc:'القيمة المنزلية، الجمع والطرح بإعادة التجميع، تمثيل البيانات والأنماط.',
+              cta:'ابدأ الرياضيات ←'
+            },
+            {
+              cls:'sci', href:'./science/', storeKey:'abtal-science-v1', lessons:22,
+              kicker:'العلوم · قراءة صوتية',
+              title:'أبطال العلوم',
+              desc:'النباتات والحيوانات، المواطن وسلاسل الغذاء، اليابسة والماء، وموارد الأرض.',
+              cta:'ابدأ العلوم ←'
+            },
+            {
+              cls:'eng', href:'./english/', storeKey:'abtal-english-v1', lessons:25,
+              kicker:'اللغة الإنجليزية · <bdi dir="ltr">We Can! 2</bdi>',
+              title:'أبطال الإنجليزي <bdi dir="ltr" style="font-size:.82em;font-weight:700;color:var(--muted)">English Heroes</bdi>',
+              desc:'المحادثة والمشاعر والملابس والأفعال والطبيعة والأصوات، مع الاستماع والنطق.',
+              cta:'ابدأ الإنجليزي ←'
+            },
+            {
+              cls:'arb', href:'./arabic/', storeKey:'abtal-arabic-v1', lessons:19,
+              kicker:'لغتي · قراءة صوتية',
+              title:'أبطال لغتي',
+              desc:'دروس الوحدات الأربع، مع ال الشمسية والقمرية والتنوين والتاء والأساليب والمفرد والمثنى والجمع.',
+              cta:'ابدأ لغتي ←'
+            }
+          ]
+        },
+        {
+          id:'s2',
+          label:'الفصل الثاني',
+          fullLabel:'الفصل الدراسي الثاني',
+          subjects:[]
+        }
+      ]
+    },
+    {
+      id:'y3',
+      label:'الصف الثالث',
+      fullTitle:'الصف الثالث الابتدائي',
+      upcoming:true,
+      semesters:[
+        {id:'s1', label:'الفصل الأول', fullLabel:'الفصل الدراسي الأول', subjects:[]},
+        {id:'s2', label:'الفصل الثاني', fullLabel:'الفصل الدراسي الثاني', subjects:[]}
+      ]
+    }
+  ];
+
+  /* Theme toggle */
   const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
   const MOON='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-
   function isDark(){
     const t=document.documentElement.dataset.theme;
     if(t==='dark') return true;
     if(t==='light') return false;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
-  function paintTheme(){
-    document.getElementById('themeIco').innerHTML=isDark()?SUN:MOON;
-  }
+  function paintTheme(){document.getElementById('themeIco').innerHTML=isDark()?SUN:MOON}
   document.getElementById('themeBtn').addEventListener('click',()=>{
     const next=isDark()?'light':'dark';
     document.documentElement.dataset.theme=next;
@@ -473,6 +560,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   });
   paintTheme();
 
+  /* Storage reader */
   const readStore=key=>{
     try{
       const s=JSON.parse(localStorage.getItem(key)||'null');
@@ -481,30 +569,110 @@ button{font:inherit;color:inherit;cursor:pointer}
     return {total:0, best:{}};
   };
 
-  function setSubject(prefix, store, totalLessons){
-    const done=Object.keys(store.best).length;
-    const pct=Math.min(100, Math.round((done/totalLessons)*100));
-    document.getElementById(prefix+'Pts').textContent=ar(store.total);
-    document.getElementById(prefix+'Bar').style.width=pct+'%';
-    document.getElementById(prefix+'Done').textContent=`${ar(done)} من ${ar(totalLessons)} درسًا`;
-    return done;
+  /* Active Year & Semester state */
+  let activeYear='y2', activeSem='s1';
+  try{
+    const sy=localStorage.getItem('abtal-year');
+    const ss=localStorage.getItem('abtal-sem');
+    if(CURRICULUM.some(y=>y.id===sy)) activeYear=sy;
+    const yObj=CURRICULUM.find(y=>y.id===activeYear);
+    if(yObj&&yObj.semesters.some(s=>s.id===ss)) activeSem=ss;
+  }catch(e){}
+
+  function computeAllPoints(){
+    let sum=0;
+    CURRICULUM.forEach(y=>y.semesters.forEach(s=>s.subjects.forEach(sub=>{
+      if(sub.storeKey) sum+=readStore(sub.storeKey).total;
+    })));
+    return sum;
   }
 
-  function renderStats(){
-    const m=readStore('abtal-math-v1');
-    const s=readStore('abtal-science-v1');
-    const e=readStore('abtal-english-v1');
-    const a=readStore('abtal-arabic-v1');
-    document.getElementById('allPts').textContent=ar(m.total+s.total+e.total+a.total);
-    const totalDone=
-      setSubject('math', m, 54) +
-      setSubject('sci', s, 22) +
-      setSubject('eng', e, 25) +
-      setSubject('arb', a, 19);
-    document.getElementById('allDone').textContent=ar(totalDone);
+  function render(){
+    const year=CURRICULUM.find(y=>y.id===activeYear)||CURRICULUM[0];
+    const sem=year.semesters.find(s=>s.id===activeSem)||year.semesters[0];
+
+    document.title=`بوابة الأبطال — ${year.label} · ${sem.fullLabel}`;
+    document.getElementById('allPts').textContent=ar(computeAllPoints());
+    document.getElementById('ctxTitle').textContent=`${year.fullTitle} · ${sem.fullLabel}`;
+
+    /* Year tabs */
+    document.getElementById('yearTabs').innerHTML=CURRICULUM.map(y=>`
+      <button type="button" role="tab" class="tab-btn ${y.id===year.id?'active':''}" aria-selected="${y.id===year.id}" data-year="${y.id}">
+        ${y.label}${y.upcoming?'<span class="soon-dot">قريبًا</span>':''}
+      </button>`).join('');
+
+    /* Semester tabs */
+    document.getElementById('semTabs').innerHTML=year.semesters.map(s=>`
+      <button type="button" role="tab" class="tab-btn ${s.id===sem.id?'active':''}" aria-selected="${s.id===sem.id}" data-sem="${s.id}">
+        ${s.label}${!s.subjects.length?'<span class="soon-dot">قريبًا</span>':''}
+      </button>`).join('');
+
+    const grid=document.getElementById('subjectsGrid');
+    if(!sem.subjects.length){
+      document.getElementById('semDone').textContent=ar(0);
+      document.getElementById('ctxSub').textContent='مواد هذا الفصل قيد الإعداد وستظهر هنا فور جاهزيتها.';
+      grid.innerHTML=`
+        <div class="coming-banner">
+          <h3>قريبًا: ${year.fullTitle} — ${sem.fullLabel}</h3>
+          <p>سيتم إضافة دروس الرياضيات والعلوم ولغتي والإنجليزي لهذا الفصل الدراسي قريبًا. يمكنك التدرّب الآن على مواد الصف الثاني · الفصل الأول.</p>
+          <button type="button" class="coming-btn" id="jumpLiveBtn">العودة إلى الصف الثاني · الفصل الأول</button>
+        </div>`;
+      document.getElementById('jumpLiveBtn').addEventListener('click',()=>{
+        activeYear='y2'; activeSem='s1';
+        try{localStorage.setItem('abtal-year',activeYear);localStorage.setItem('abtal-sem',activeSem)}catch(e){}
+        render();
+      });
+      return;
+    }
+
+    document.getElementById('ctxSub').textContent='اختر المادة وابدأ التحدّي، وتُحفظ نقاطك تلقائيًّا على هذا الجهاز.';
+    let semDoneTotal=0;
+    grid.innerHTML=sem.subjects.map(sub=>{
+      const st=readStore(sub.storeKey);
+      const done=Object.keys(st.best).length;
+      semDoneTotal+=done;
+      const pct=Math.min(100, Math.round((done/sub.lessons)*100));
+      return `
+        <a class="subject-card ${sub.cls}" href="${sub.href}">
+          <div class="card-head">
+            <div class="emblem" aria-hidden="true">${ICONS[sub.cls]||''}</div>
+            <div class="card-titles">
+              <span class="kicker">${sub.kicker}</span>
+              <h3>${sub.title}</h3>
+              <p>${sub.desc}</p>
+            </div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            <span class="prog-label num">${ar(done)} من ${ar(sub.lessons)} درسًا</span>
+          </div>
+          <div class="card-foot">
+            <span class="pts-tag">${STAR}<span class="num">${ar(st.total)}</span> نقطة</span>
+            <span class="cta">${sub.cta}</span>
+          </div>
+        </a>`;
+    }).join('');
+    document.getElementById('semDone').textContent=ar(semDoneTotal);
   }
-  renderStats();
-  window.addEventListener('pageshow', ()=>{paintTheme();renderStats()});
+
+  document.getElementById('yearTabs').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-year]');
+    if(!b) return;
+    activeYear=b.dataset.year;
+    activeSem='s1';
+    try{localStorage.setItem('abtal-year',activeYear);localStorage.setItem('abtal-sem',activeSem)}catch(_){}
+    render();
+  });
+  document.getElementById('semTabs').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-sem]');
+    if(!b) return;
+    activeSem=b.dataset.sem;
+    try{localStorage.setItem('abtal-sem',activeSem)}catch(_){}
+    render();
+  });
+
+  render();
+  window.addEventListener('pageshow', ()=>{paintTheme();render()});
 })();
 </script>
 </body>
