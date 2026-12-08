@@ -669,7 +669,7 @@ function speakParts(parts){
   function nextClip(){
     if(seq!==playSeq||idx>=list.length)return;
     const t=list[idx++],h=hashText(t);
-    const after=()=>{if(seq===playSeq)speakTimer=setTimeout(nextClip,110)};
+    const after=()=>{if(seq===playSeq)speakTimer=setTimeout(nextClip,50)};
     if(HAS_NEURAL&&window.AUDIO_MANIFEST.has(h)){
       player.onended=after;
       player.onerror=()=>playBrowserTTS(t,seq,after);
@@ -682,12 +682,11 @@ function speakParts(parts){
   }
   nextClip();
 }
-const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
 function questionParts(p){
   const prompt=[plain(p.q),plain(p.show)].filter(Boolean).join('. ').replace(/([:؟.،])\s*\./g,'$1').replace(/\.\s*\./g,'.');
   const out=[prompt];
   if(p.t==='or'){out.push('رتّب هذه البطاقات:');p.bank.forEach(i=>out.push(plain(p.items[i][1])))}
-  else{out.push('الخيارات:');p.choices.forEach((c,i)=>{out.push(ORD[i]);out.push(plain(c))})}
+  else{out.push('الخيارات:');p.choices.forEach(c=>out.push(plain(c)))}
   return out;
 }
 function updateAuto(){const b=$('autoBtn');b.classList.toggle('on',auto);b.setAttribute('aria-pressed',auto);b.textContent=auto?'🔊 قراءة تلقائية':'🔇 قراءة تلقائية'}

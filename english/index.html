@@ -591,7 +591,7 @@ function speakParts(parts,rate){
   function nextClip(){
     if(seq!==playSeq||idx>=list.length)return;
     const t=list[idx++],h=hashText(t);
-    const after=()=>{if(seq===playSeq)speakTimer=setTimeout(nextClip,110)};
+    const after=()=>{if(seq===playSeq)speakTimer=setTimeout(nextClip,50)};
     if(HAS_NEURAL&&window.AUDIO_MANIFEST.has(h)){
       player.onended=after;
       player.onerror=()=>playBrowserTTS(t,seq,after,rate);
@@ -604,14 +604,13 @@ function speakParts(parts,rate){
   }
   nextClip();
 }
-const ORDN=['One','Two','Three','Four'];
 function questionParts(p){
   if(p.listen)return [plain(p.q),plain(p.say)];
   const prompt=[plain(p.q),plain(p.show)].filter(Boolean).join('. ').replace(/([:?!.,])\s*\./g,'$1').replace(/\.\s*\./g,'.');
   const out=[prompt];
   if(p.t==='or'){out.push('Put these in order:');p.bank.forEach(i=>out.push(plain(p.items[i][1])))}
   else if(p.t==='tf'){out.push('True or false?')}
-  else{const cs=p.choices.map(plain);if(cs.every(Boolean)){out.push('The choices are:');cs.forEach((c,i)=>{out.push(ORDN[i]);out.push(c)})}}
+  else{const cs=p.choices.map(plain);if(cs.every(Boolean)){out.push('The choices are:');cs.forEach(c=>out.push(c))}}
   return out;
 }
 function updateAuto(){const b=$('autoBtn');b.classList.toggle('on',auto);b.setAttribute('aria-pressed',auto);b.textContent=auto?'🔊 Auto read':'🔇 Auto read'}
