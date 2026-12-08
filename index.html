@@ -10,7 +10,6 @@
 <script>
 (function(){try{var t=localStorage.getItem('abtal-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="./auth.js"></script>
 <style>
 :root{
@@ -248,13 +247,6 @@ button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 }
 .fallback-submit:active{transform:translateY(2px);box-shadow:none}
 .auth-err{color:var(--bad);font-size:.86rem;font-weight:700;margin:0;text-align:center}
-.setup-hint{
-  width:100%;text-align:right;font-size:.82rem;color:var(--muted);
-  background:var(--surface-2);border:1.5px dashed var(--line);
-  border-radius:14px;padding:10px 14px;
-}
-.setup-hint summary{cursor:pointer;font-weight:700;color:var(--ink)}
-.setup-hint code{font-family:ui-monospace,monospace;font-size:.82em;background:var(--surface);padding:1px 5px;border-radius:6px}
 #portalApp[hidden]{display:none!important}
 
 .score-pill{
@@ -602,8 +594,7 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
     </div>
     <h2>تسجيل الدخول بحساب Gmail</h2>
     <p>سجّل دخولك بحساب Gmail لفصل نقاطك وتقدّمك عن المستخدمين الآخرين. جميع النقاط تُحفظ محليًّا في هذا المتصفح فقط.</p>
-    <div class="g-btn-wrap" id="gSignInBox"></div>
-    <form class="fallback-form" id="localGmailForm" hidden>
+    <form class="fallback-form" id="localGmailForm">
       <label for="gmailInput">بريد Gmail</label>
       <input id="gmailInput" type="email" dir="ltr" placeholder="name@gmail.com" autocomplete="email" required>
       <label for="nameInput">اسم البطل (اختياري)</label>
@@ -611,10 +602,6 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
       <p class="auth-err" id="authErr" hidden></p>
       <button type="submit" class="fallback-submit">دخول وحفظ النقاط لهذا الحساب</button>
     </form>
-    <details class="setup-hint" id="oauthHint" hidden>
-      <summary>تفعيل زر Google OAuth الرسمي (للمشرف)</summary>
-      <p style="margin:6px 0 0">أنشئ معرّف OAuth 2.0 Web Client ID مجاني في Google Cloud Console وأضف النطاق <code dir="ltr">https://mafia3001.github.io</code> ثم ضعه في <code dir="ltr">GOOGLE_CLIENT_ID</code> داخل ملف <code dir="ltr">auth.js</code>.</p>
-    </details>
   </section>
 
   <div id="portalApp" hidden style="display:flex;flex-direction:column;gap:18px">
@@ -920,9 +907,7 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
   const userName=document.getElementById('userName');
   const resetBtnEl=document.getElementById('resetBtn');
   const scorePillEl=document.getElementById('scorePill');
-  const gSignInBox=document.getElementById('gSignInBox');
   const localGmailForm=document.getElementById('localGmailForm');
-  const oauthHint=document.getElementById('oauthHint');
   const authErr=document.getElementById('authErr');
 
   function syncAuthUI(){
@@ -933,15 +918,6 @@ a.subject-card:focus-visible{outline:3px solid var(--card-accent);outline-offset
       userPill.hidden=true;
       resetBtnEl.hidden=true;
       scorePillEl.hidden=true;
-      if(AbtalAuth.isGoogleConfigured()){
-        localGmailForm.hidden=true;
-        oauthHint.hidden=true;
-        AbtalAuth.initGoogleButton(gSignInBox, ()=>{syncAuthUI();showToast('مرحبًا بك! تم تسجيل الدخول')});
-      }else{
-        gSignInBox.innerHTML='';
-        localGmailForm.hidden=false;
-        oauthHint.hidden=false;
-      }
       return;
     }
     authGate.hidden=true;
