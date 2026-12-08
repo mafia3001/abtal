@@ -148,14 +148,56 @@ function collectEnglish(rootDir) {
   return map;
 }
 
+function collectArabic(rootDir) {
+  const levels = extractLevels(path.join(rootDir, 'arabic', 'index.html'));
+  const map = {};
+  const add = t => {
+    const clean = plainAr(t);
+    if (!clean) return;
+    map[hashText(clean)] = clean;
+  };
+
+  [
+    'إجابة صحيحة.',
+    'الإجابة الصحيحة هي:',
+    'الترتيب الصحيح:',
+    'رتّب هذه البطاقات:',
+    'الخيارات:',
+    'صحيحة', 'خاطئة'
+  ].forEach(add);
+
+  for (const lv of levels) {
+    if (!lv.qs) continue;
+    for (let r = 0; r < 18; r++) {
+      const qs = lv.qs();
+      for (const p of qs) {
+        add(p.q);
+        if (p.show) add(p.show);
+        if (p.why) add(p.why);
+        if (p.t === 'mc') {
+          add(p.ans);
+          // Skip randomly scrambled full-sentence distractors to keep clip count bounded
+          const isScrambleQ = String(p.q || '').includes('أختار الجملة الصحيحة');
+          if (!isScrambleQ) (p.wrong || []).forEach(add);
+        } else if (p.t === 'or') {
+          (p.items || []).forEach(it => add(it[1]));
+        }
+      }
+    }
+  }
+  return map;
+}
+
 const rootDir = path.resolve(__dirname, '..');
 const result = {
   science: collectScience(rootDir),
-  english: collectEnglish(rootDir)
+  english: collectEnglish(rootDir),
+  arabic: collectArabic(rootDir)
 };
 if (process.argv.includes('--stats')) {
   console.log('Science unique clips:', Object.keys(result.science).length);
   console.log('English unique clips:', Object.keys(result.english).length);
+  console.log('Arabic unique clips:', Object.keys(result.arabic).length);
 } else {
   process.stdout.write(JSON.stringify(result));
 }

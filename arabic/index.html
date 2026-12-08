@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('abtal-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <style>
-/* Layout: centered column (max 600px): home with collapsible chapters, then question card, answer area and explanation. */
+/* Layout: responsive centered column (max 920px home, 640px quiz): home with collapsible chapters, then question card, answer area and explanation. */
 :root{
   --bg:#FBF8F1; --bg-dot:rgba(160,142,110,.14); --surface:#FFFFFF; --surface-2:#F5F0E4; --ink:#1F2421; --muted:#63675E; --line:#E4DCCB;
   --accent:#B4441A; --accent-ink:#FFFFFF; --accent-soft:#FBEADF;
@@ -143,7 +143,6 @@ details.chap>.levels{padding:0 10px 12px}
 .seqrow .it{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;padding:6px;border-radius:12px;background:var(--surface-2);font-family:var(--f-display);font-weight:700;font-size:.9rem;text-align:center}
 .seqrow .it .em{font-size:1.7rem}
 .seqrow .arr{color:var(--sky);font-weight:800;font-size:1.3rem}
-.pupa{width:28px;height:30px;display:block}
 
 .result{text-align:center;align-items:center}
 .big-stars{display:flex;gap:6px;justify-content:center}
@@ -227,14 +226,12 @@ const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const STAR='<svg viewBox="0 0 24 24"><path class="star" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z"/></svg>';
-const MAXQ=10;
 
 /* ---------- question builders ---------- */
 const MC=(q,ans,wrong,why,show)=>({t:'mc',q,ans,wrong,why,show});
 const TF=(s,a,why,show)=>({t:'tf',q:'هل هذه العبارة صحيحة؟',show:`<div class="stmt">${s}</div>${show||''}`,a,why});
 const OR=(q,items,why)=>({t:'or',q,items,why});
 const EM=s=>`<div class="big-em em${Array.from(s).length>6?' sm':''}">${s}</div>`;
-const PUPA='<svg class="pupa" viewBox="0 0 28 30" aria-hidden="true"><path d="M14 0v7" stroke="#8a6b3f" stroke-width="2" fill="none"/><ellipse cx="14" cy="19" rx="6.5" ry="10.5" fill="#7a9a3a" stroke="#4d6a1f" stroke-width="1.5"/></svg>';
 
 const REP=(n,f)=>Array.from({length:n},f).flat();
 const gen=(f,n)=>()=>REP(n,f);
@@ -711,8 +708,10 @@ function speakParts(parts){
   nextClip();
 }
 function questionParts(p){
-  const prompt=[plain(p.q),plain(p.show)].filter(Boolean).join('. ').replace(/([:؟.،])\s*\./g,'$1').replace(/\.\s*\./g,'.');
-  const out=[prompt];
+  const out=[];
+  const q=plain(p.q),sh=plain(p.show);
+  if(q)out.push(q);
+  if(sh)out.push(sh);
   if(p.t==='or'){out.push('رتّب هذه البطاقات:');p.bank.forEach(i=>out.push(plain(p.items[i][1])))}
   else{out.push('الخيارات:');p.choices.forEach(c=>out.push(plain(c)))}
   return out;

@@ -17,8 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = {
     "science": {"voice": "ar-SA-ZariyahNeural", "rate": "-6%", "pitch": "+0Hz"},
     "english": {"voice": "en-US-JennyNeural", "rate": "-8%", "pitch": "+0Hz"},
+    "arabic": {"voice": "ar-SA-ZariyahNeural", "rate": "-6%", "pitch": "+0Hz"},
 }
-CONCURRENCY = 16
+CONCURRENCY = 20
 
 
 async def synth_one(sem: asyncio.Semaphore, text: str, out_path: Path, voice: str, rate: str, pitch: str):
@@ -74,7 +75,7 @@ async def main():
         encoding="utf-8",
     )
     data = json.loads(raw)
-    for subject in ("science", "english"):
+    for subject in ("science", "english", "arabic"):
         print(f"Building {subject} ({len(data[subject])} unique clips)...")
         await build_subject(subject, data[subject])
 
